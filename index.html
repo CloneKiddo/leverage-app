@@ -162,6 +162,10 @@ nav[hidden]{display:none}
 .tbar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px;background:var(--soft)}.tbar i,.lg i.b-stretch,.lg i.b-skills,.lg i.b-strength,.lg i.b-finisher,.lg i.b-tests{display:block}
 .b-stretch{background:var(--teal)}.b-skills{background:#7fdcd1}.b-strength{background:var(--red)}.b-finisher{background:#ff8a1f}.b-tests{background:var(--ink)}
 .tt{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}.tt th,.tt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.tt th{font-size:12px;color:var(--mut);font-weight:600}.tt .n{text-align:right}.tt th:not(:first-child){text-align:right}
+.ttl{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ttl h2{flex:1}
+.chg{flex:none;min-height:38px;border-radius:99px;font-size:14px;font-weight:600;margin-top:8px;padding:0 14px}.chg[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chgp{margin:4px 0 10px;border-color:var(--ink)}.chgb{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.chgb button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;min-height:58px;font-weight:600;font-size:14px;line-height:1.25}.chgb button .small{font-weight:500}.chgb .hard{border-color:var(--red)}
 .toast{display:flex;align-items:center;max-width:92vw;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
 </style>
 
@@ -461,7 +465,7 @@ SKILLS.forEach(s=>{const L=skStep(s.id);st.push({t:"x",kind:"skill",sk:s.id,name
 const d=S.plan.days[k],X=xtra(di),quick=mode==="quick",dl=mode==="deload";
 (quick?d.stretch.slice(0,3):d.stretch).forEach(s=>st.push(sStep(s)));
 const sks=(k==="full"||k==="rest")?[]:(quick?(X.sk||[]).slice(0,1):(X.sk||[])),per=quick||dl?2:(sks.length>1?3:4);
-sks.forEach(id=>{if(!SK[id])return;const L=skStep(id);for(let j=0;j<per;j++)st.push({t:"x",kind:"skill",sk:id,name:L[0],type:SK[id].u,g:L[1],tgt:L[1],rest:60,j,of:per})});
+sks.forEach(id=>{if(!SK[id])return;const L=skStep(id);for(let j=0;j<per;j++)st.push({t:"x",kind:"skill",sk:id,lv:S.sk[id]||0,name:L[0],type:SK[id].u,g:L[1],tgt:L[1],rest:60,j,of:per})});
 let ex=d.ex;if(quick)ex=ex.filter(e=>!e[4]).slice(0,3);
 ex.forEach(e=>{let tg=targets(e[2]);if(quick)tg=tg.slice(0,2);if(dl)tg=tg.slice(0,Math.max(1,Math.ceil(tg.length/2)));
 tg.forEach((g,j)=>st.push({t:"x",kind:"ex",name:e[0],type:e[1],g,rest:+e[3]||0,j,of:tg.length,warm:!!+e[4]}))});
@@ -494,7 +498,7 @@ if(!R.fin)h+=`<div class="spacer"></div><button class="go" id="fgo">Start ${F.m}
 else h+=`${ring("#ff3b25",P0)}<div class="unit" id="fmin">${em?"":"Rounds: "+R.fin.r}</div>${em?"":`<button class="go teal" id="fround" style="margin-bottom:8px">+1 round</button>`}<div class="spacer"></div><div class="row">${pauseBtn()}<button id="fend">Finish now</button></div>`}
 else{const isT=st.type==="t",sk=st.kind==="skill",ts=st.kind==="test",prev=sk?lastSk(st.sk,st.j):last(st.name,st.j),pr=sk?bestSk(st.sk,S.sk[st.sk]||0):best(st.name);
 const kick=sk?`Skill · ${SK[st.sk].name} · ${st.of>1?"set "+(st.j+1)+" of "+st.of:"max attempt"}`:ts?"Test · one max-effort set":st.warm?"Warm-up":"Set "+(st.j+1)+" of "+st.of;
-h+=`<div class="kick${sk?" s":""}">${kick}</div><h2>${esc(st.name)}</h2>${d3(st.name,sk?"#14a394":"#ff3b25")}
+h+=`<div class="kick${sk?" s":""}">${kick}</div><div class="ttl"><h2>${esc(st.name)}</h2>${ts?"":`<button class="chg" id="chg" aria-expanded="${!!R.chg}">⇅ Change</button>`}</div>${R.chg&&!ts?chgPanel(st):""}${d3(st.name,sk?"#14a394":"#ff3b25")}
 <div class="goal"><span class="pill">${st.g==="max"?(sk?"Max · target "+st.tgt+unitS(st.type):"Max effort"):"Goal "+st.g+unitS(st.type)}</span>${prev!=null?`<span class="pill">Last ${prev}${isT?"s":""}</span>`:""}${pr!=null?`<span class="pill">${sk?"Best":"PR"} ${pr}${isT?"s":""}</span>`:""}</div>`;
 if(isT){const el=R.hold?Math.floor(((R.paused||Date.now())-R.hold)/1000):0;
 h+=`<div class="big num${P0}" id="hold">${fmt(el)}</div><div class="unit">${st.g==="max"?"hold as long as you can":"beeps at "+st.g+" s"}</div><div class="spacer"></div>
@@ -506,15 +510,36 @@ ${wt?`<div class="kgrow"><span class="small">Added weight</span><input id="kgin"
 <div class="spacer"></div><button class="go" id="log">Log set${st.rest&&R.i<ST.length-1?" · rest "+fmt(st.rest):""}</button>`}}
 app.innerHTML=h+`</div>`;tick()}
 const ring=(c,p)=>`<div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="2.2"/><circle id="arc" cx="18" cy="18" r="16" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="100.5" transform="rotate(-90 18 18)"/></svg><div class="num${p}" id="tn">0:00</div></div>`;
+
+function chgPanel(st){const sk=st.kind==="skill",u=st.type==="t";let easy=null,hard=null;
+if(sk){const sd=SK[st.sk],lv=st.lv??0;easy=lv>0?sd.st[lv-1][0]+" · "+sd.st[lv-1][1]+unitS(sd.u):null;hard=lv<sd.st.length-1?sd.st[lv+1][0]+" · "+sd.st[lv+1][1]+unitS(sd.u):null}
+else{easy=nextName(st.name,-1);hard=nextName(st.name,1)}
+const left=R.steps.slice(R.i).filter(x=>x.t==="x"&&x.name===st.name).length,step=u?5:2;
+return `<div class="card chgp"><b>Change for the remaining ${left} set${left>1?"s":""}</b>
+<div class="chgb">${easy?`<button data-chg="-1"><span class="small">Easier</span>${esc(easy)}</button>`:""}${hard?`<button data-chg="1" class="hard"><span class="small">Harder</span>${esc(hard)}</button>`:""}</div>
+${!easy&&!hard?`<p class="small" style="margin:6px 0 0">No easier or harder version for this exercise. Change the target instead:</p>`:""}
+${st.g!=="max"?`<div class="row" style="margin-top:8px"><button data-adj="-${step}">−${step}${u?" s":" reps"}</button><button data-adj="${step}">+${step}${u?" s":" reps"}</button></div>`:""}
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="chgplan"${R.chgPlan?" checked":""}> Also change it in my plan</label></div>`}
+function applyChange(d){const st=R.steps[R.i],keep=!!($("#chgplan")&&$("#chgplan").checked);R.chgPlan=keep;
+if(st.kind==="skill"){const sd=SK[st.sk],nl=Math.max(0,Math.min(sd.st.length-1,(st.lv??0)+d)),L=sd.st[nl];
+R.steps.slice(R.i).forEach(x=>{if(x.kind==="skill"&&x.sk===st.sk){x.lv=nl;x.name=L[0];x.tgt=L[1];if(x.g!=="max")x.g=L[1]}});
+if(keep){snap("Changed "+sd.name+" step");skillUp(st.sk,nl)}toast((d>0?"Harder: ":"Easier: ")+L[0])}
+else{const old=st.name,nn=nextName(old,d);if(!nn)return;
+R.steps.slice(R.i).forEach(x=>{if(x.t==="x"&&x.kind==="ex"&&x.name===old){x.name=nn;if(x.g!=="max")x.g=Math.max(1,Math.round(x.g*(d>0?.7:1.3)))}});
+if(keep){snap("Changed "+old);changeEx(old,d)}toast((d>0?"Harder: ":"Easier: ")+nn+(keep?" (saved in plan)":""))}
+R.chg=false;R.val=null;R.hold=null;saveL();runView()}
+function adjustTarget(a){const st=R.steps[R.i];R.steps.slice(R.i).forEach(x=>{if(x.t==="x"&&x.name===st.name&&x.g!=="max")x.g=Math.max(1,x.g+a)});
+if($("#chgplan")&&$("#chgplan").checked&&st.kind==="ex"){snap("Changed "+st.name);KEYS.forEach(k=>S.plan.days[k].ex.forEach(e=>{if(e[0]===st.name)e[2]=scaleT(e[2],1,a)}));savePlan();R.chgPlan=true}
+R.chg=false;R.val=null;saveL();toast("Target now "+st.g+unitS(st.type));runView()}
 function logVal(v){const st=R.steps[R.i];
-if(st.kind==="skill"){(R.skills[st.sk]=R.skills[st.sk]||[])[st.j]=v;R.skl[st.sk]=S.sk[st.sk]||0;R.skn[st.sk]=st.name}
+if(st.kind==="skill"){(R.skills[st.sk]=R.skills[st.sk]||[])[st.j]=v;R.skl[st.sk]=st.lv??(S.sk[st.sk]||0);R.skn[st.sk]=st.name}
 else{(R.sets[st.name]=R.sets[st.name]||[])[st.j]=v;R.types[st.name]=st.type;if(st.warm)R.warm[st.name]=1;
 if(/weighted/i.test(st.name)){const k=parseFloat(String(R.kgv||"").replace(",","."));(R.kg[st.name]=R.kg[st.name]||[])[st.j]=k>0?k:0}}
 R.val=null;R.hold=null;R.kgv=null;advance(st.rest)}
 function advance(rest){const ST=R.steps,cur=ST[R.i],now=Date.now();
 if(cur){const b=cur.t==="s"?"stretch":cur.t==="f"?"finisher":cur.kind==="skill"?"skills":cur.kind==="test"?"tests":"strength";R.blk[b]=(R.blk[b]||0)+(now-(R.lastStep||R.start))}
 if(cur&&cur.t==="s"){if(!R.str.some(x=>x[0]===cur.name))R.str.push([cur.name,cur.type,cur.amt]);R.sEnd=now}
-R.cd=null;R.fin=null;R.paused=null;R.i++;R.lastStep=now;if(R.i>=ST.length)return finish();
+R.cd=null;R.fin=null;R.paused=null;R.chg=false;R.i++;R.lastStep=now;if(R.i>=ST.length)return finish();
 if(rest&&ST[R.i].t!=="s"){R.phase="rest";R.end=now+rest*1000;R.tot=rest}else R.phase="step";saveL();render()}
 function finish(){const ses={id:"s"+R.start,k:R.k,mode:R.mode||"normal",name:R.name||S.plan.days[R.k].name,start:R.start,sEnd:R.sEnd||null,end:Date.now(),str:R.str||[],sets:{},types:R.types||{},warm:R.warm||{},kg:R.kg||{},skills:{},skl:R.skl||{},skn:R.skn||{},fin:R.fres||null,blk:R.blk||{},cyc:cyc(R.start),feel:0,note:""};
 for(const x in R.sets)ses.sets[x]=R.sets[x].filter(v=>v!=null);for(const x in (R.skills||{}))ses.skills[x]=R.skills[x].filter(v=>v!=null);
@@ -727,6 +752,9 @@ else if(b.dataset.xsk){const[i,id]=b.dataset.xsk.split(",");snap("Changed skills
 else if(b.dataset.exd){exd=b.dataset.exd;exdSt=!!b.dataset.st;go("exd")}
 else if(b.dataset.ses){exd=b.dataset.ses;go("ses")}
 else if(id==="start"||b.dataset.mode){if(R){view="run";wake();render()}else start(b.dataset.k,b.dataset.mode||"normal",+(b.dataset.di??todayIdx()))}
+else if(id==="chg"){R.chg=!R.chg;saveL();runView()}
+else if(b.dataset.chg){applyChange(+b.dataset.chg)}
+else if(b.dataset.adj){adjustTarget(+b.dataset.adj)}
 else if(id==="fgo"){const F=R.steps[R.i].fin;R.fin={end:Date.now()+F.m*60000,r:0,lm:null};saveL();runView()}
 else if(id==="fround"){R.fin.r++;$("#fmin").textContent="Rounds: "+R.fin.r;saveL()}
 else if(id==="fend"){const F=R.steps[R.i].fin,el=F.m*60-Math.max(0,Math.ceil((R.fin.end-Date.now())/1000));R.fres={...F,rounds:F.t==="emom"?Math.max(1,Math.floor(el/60)):R.fin.r};advance(0)}
