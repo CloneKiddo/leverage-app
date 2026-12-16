@@ -379,7 +379,7 @@ return `<a class="watch${st?" s":""}" href="${esc(u)}" target="_blank" rel="noop
 
 // ===== achievements: badges, tiers, XP levels =====
 const TIER={b:{n:"Bronze",xp:10,c:["#f0b48a","#a85a2a"]},s:{n:"Silver",xp:25,c:["#f4f6f9","#9aa3ae"]},g:{n:"Gold",xp:50,c:["#ffe68a","#d19410"]},p:{n:"Platinum",xp:100,c:["#c9f6ff","#2f9fc4"]},l:{n:"Legendary",xp:250,c:["#ff9a3d","#c21f7a"]}};
-const LEVELS=[[0,"Rookie"],[100,"Novice"],[300,"Intermediate"],[700,"Advanced"],[1500,"Elite"],[3000,"Legend"]];
+const LEVELS=[[0,"Rookie"],[100,"Novice"],[300,"Intermediate"],[700,"Advanced"],[1400,"Elite"],[2500,"Master"],[4000,"Legend"],[6000,"Mythic"]];
 const STAR='<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/>',BODY='<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0l-2.3 2.6"/>',VOL='<path d="M5 20V11M12 20V4M19 20v-7"/>';
 const CATS=()=>({Consistency:IC.flame,Volume:VOL,Push:GIC.Push,Pull:GIC.Pull,Legs:GIC.Legs,Core:GIC.Core,Skills:STAR,Body:BODY,Heart:IC.heart});
 // best single set across workouts, tests and skill practice, matched by exercise name
@@ -420,6 +420,8 @@ B("st7","Consistency","b","On fire","Reach a 7-day streak",()=>streaks().best,7,
 B("st14","Consistency","s","Unbreakable","Reach a 14-day streak",()=>streaks().best,14,"days"),
 B("st30","Consistency","g","Iron will","Reach a 30-day streak",()=>streaks().best,30,"days"),
 B("st60","Consistency","p","Relentless","Reach a 60-day streak",()=>streaks().best,60,"days"),
+B("st100","Consistency","l","Unstoppable","A 100-day streak: 100 training days without missing a planned one",()=>streaks().best,100,"days"),
+B("gw1","Consistency","b","Perfect week","Hit your weekly training goal once",goalWeeks,1),
 B("gw4","Consistency","s","Perfect month","Hit your weekly goal in 4 weeks",goalWeeks,4,"weeks"),
 B("gw12","Consistency","g","Perfect quarter","Hit your weekly goal in 12 weeks",goalWeeks,12,"weeks"),
 B("gw40","Consistency","p","Perfect year","Hit your weekly goal in 40 weeks",goalWeeks,40,"weeks"),
@@ -457,6 +459,7 @@ B("pu60","Push","p","60 push-ups","60 push-ups in one set",r(/^(max )?push-ups( 
 B("dip5","Push","b","Dip in","5 dips in one set",r(/(^|parallel bar |^max |ring |straight bar |weighted )dips/),5,"reps"),
 B("dip15","Push","s","Dip machine","15 dips in one set",r(/(^|parallel bar |^max |ring |straight bar |weighted )dips/),15,"reps"),
 B("dip25","Push","g","Triceps of steel","25 dips in one set",r(/(^|parallel bar |^max |ring |straight bar |weighted )dips/),25,"reps"),
+B("rdip10","Push","p","Ring master","10 ring dips in one set",r(/^ring dips/),10,"reps"),
 B("pike10","Push","b","Pike power","10 pike push-ups in one set",r(/pike push-ups/),10,"reps"),
 B("dia15","Push","s","Diamond hands","15 diamond push-ups in one set",r(/diamond push-ups/),15,"reps"),
 B("arch5","Push","s","Archer","5 archer push-ups in one set",r(/archer push-ups/),5,"reps"),
@@ -466,7 +469,7 @@ B("hspu5","Push","p","Overhead strength","5 wall handstand push-ups in one set",
 B("oap3","Push","p","One-arm negatives","3 one-arm push-up negatives per arm",r(/one-arm push-up negatives/),3,"reps"),
 B("oap1","Push","l","One-arm push-up","A full one-arm push-up on each arm",r(/^one-arm push-ups?( to failure)?$/),1,"reps"),
 B("pt1","Push","b","Knee push-ups","10 knee push-ups in one set",r(/^knee push-ups/),10,"reps"),
-B("pt2","Push","b","Push-ups","10 full push-ups in one set",r(/^(max )?push-ups( to failure)?$/),10,"reps"),
+B("pt2","Push","b","Push-ups ×15","15 full push-ups in one set",r(/^(max )?push-ups( to failure)?$/),15,"reps"),
 B("pt4","Push","s","Decline push-ups","10 decline push-ups in one set",r(/^decline push-ups/),10,"reps"),
 B("pl1","Pull","b","First pull-up","Your first strict pull-up",r(/^(max )?pull-ups( to failure)?$/),1,"reps"),
 B("pl5","Pull","b","Pull-ups ×5","5 pull-ups in one set",r(/^(max )?pull-ups( to failure)?$/),5,"reps"),
@@ -544,14 +547,14 @@ hs:'<path d="M12 21v-4M12 13a2 2 0 1 0 0-.1M8 3l4 6 4-6M12 9v4"/>',lever:'<path 
 squat:'<path d="M12 4a2 2 0 1 0 0 .1M12 7v6l-4 3v4M12 13l4 3v4M8 10h8"/>',nordic:'<path d="M4 20h16M6 20l3-8 8-6"/><circle cx="18" cy="5" r="2"/>',scale:'<path d="M12 4a2 2 0 1 0 0 .1M5 21l2-9h10l2 9M9 16h6"/>'};
 const TRACKS=[
 {id:"T_work",c:"Consistency",sec:"Workouts",n:"Workouts",sh:"hex",ic:()=>IC.bolt,ids:["first","w10","w25","w50","w100","w250"]},
-{id:"T_streak",c:"Consistency",n:"Streak",sh:"flame",ic:()=>IC.flame,ids:["st7","st14","st30","st60"]},
-{id:"T_goal",c:"Consistency",n:"Perfect weeks",sh:"cal",ic:()=>SYM.cal,ids:["gw4","gw12","gw40"]},
+{id:"T_streak",c:"Consistency",n:"Streak",sh:"flame",ic:()=>IC.flame,ids:["st7","st14","st30","st60","st100"]},
+{id:"T_goal",c:"Consistency",n:"Perfect weeks",sh:"cal",ic:()=>SYM.cal,ids:["gw1","gw4","gw12","gw40"]},
 {id:"T_cs",c:"Consistency",n:"Cycle score",sh:"sun",ic:()=>SYM.gauge,ids:["cs30","cs50","cs70","cs90","cs100"]},
 {id:"T_cyc",c:"Consistency",sec:"Workouts",n:"Test days",sh:"circle",ic:()=>SYM.cyc,ids:["t1","t4","t8"]},
 {id:"T_reps",c:"Volume",sec:"Workouts",n:"Total reps",sh:"plate",ic:()=>VOL,ids:["r1k","r10k","r50k","r100k"]},
 {id:"T_hours",c:"Volume",sec:"Workouts",n:"Hours trained",sh:"circle",ic:()=>IC.clock,ids:["h10","h50","h100","h250"]},
 {id:"T_pu",c:"Push",n:"Push-ups",sh:"shield",ic:()=>GIC.Push,ids:["pu10","pu25","pu40","pu60"]},
-{id:"T_dip",c:"Push",n:"Dips",sh:"shield",ic:()=>SYM.dip,ids:["dip5","dip15","dip25"]},
+{id:"T_dip",c:"Push",n:"Dips",sh:"shield",ic:()=>SYM.dip,ids:["dip5","dip15","dip25","rdip10"]},
 {id:"T_ptree",c:"Push",n:"Push-up tree",sh:"shield",ic:()=>SYM.tree,ids:["pt1","pt2","dia15","pt4","arch5","pp10","oap3","oap1"]},
 {id:"T_hspu",c:"Push",n:"Handstand push-ups",sh:"shield",ic:()=>SYM.hs,ids:["pike10","hspu1","hspu5"]},
 {id:"T_pl",c:"Pull",n:"Pull-ups",sh:"pill",ic:()=>GIC.Pull,ids:["pl1","pl5","pl10","pl15","pl20"]},
@@ -687,12 +690,12 @@ const LAD=[
 ["Pike push-ups","Elevated pike push-ups","Wall handstand push-up negatives","Wall handstand push-ups","Deficit wall handstand push-ups"],
 ["Arm plank","Hollow body hold","Tuck L-sit","L-sit"],
 ["Dead hang","Active hang","Weighted hang"],
-["Negative pull-ups","Pull-ups","Chest-to-bar pull-ups","L-sit pull-ups","Weighted pull-ups","Archer pull-ups","Muscle-up negatives","Muscle-ups"],
+["Negative pull-ups","Pull-ups","Chest-to-bar pull-ups","L-sit pull-ups","Weighted pull-ups","Archer pull-ups","One-arm pull-up negatives"],
 ["Chin-ups","Weighted chin-ups","Archer chin-ups"],
 ["Australian rows","Feet-elevated Australian rows","Archer rows","Tuck front lever rows","Advanced tuck front lever rows"],
 ["Hanging knee raises","Hanging leg raises","Toes-to-bar","Windshield wipers"],
 ["Bodyweight squats","Goblet squats","Assisted pistol squats","Pistol squats","Weighted pistol squats"],
-["Bulgarian split squats (per leg)","Weighted Bulgarian split squats (per leg)","Assisted pistol squats (per leg)","Pistol squats (per leg)"],
+["Bulgarian split squats (per leg)","Weighted Bulgarian split squats (per leg)","Deficit Bulgarian split squats (per leg)","Shrimp squats (per leg)"],
 ["Jump squats","Jump lunges","Box jumps"],
 ["Glute bridges","Single-leg glute bridges","Weighted hip thrusts","Single-leg hip thrusts"],
 ["Single-leg Romanian deadlifts (per leg)","Nordic curl negatives","Nordic curls"],
@@ -922,7 +925,7 @@ const days=(S.plan.xtra||[]).map((x,i)=>(x.sk||[]).includes(id)?DN[i]:null).filt
 app.innerHTML=`<button class="ghost" data-v="lib" style="padding:0;margin-bottom:6px">‹ Exercises</button><h1 style="font-size:30px">${sd.name}</h1>
 <div class="mus2"><span>Skill</span><span>${days.length?"Practised "+days.join(", "):"Not in your week yet"}</span><span class="lvl" style="background:var(--tealk);color:var(--teal)">Step ${lv+1} of ${sd.st.length}</span></div>
 <div class="card" style="border-color:var(--teal)"><div class="small">You're working on</div><div style="font-size:22px;font-weight:700;margin:2px 0">${esc(L[0])}</div><div>Target: <b>${L[1]}${unitS(sd.u)}</b>${bestSk(id,lv)!=null?` · your best: <b>${bestSk(id,lv)}${unitS(sd.u)}</b>`:""}</div>
-<div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,(bestSk(id,lv)||0)/L[1]*100)}%;background:var(--teal)"></i></div><p class="small" style="margin:8px 0 0">Hit the target and the app offers the next step after your workout.</p></div>
+<div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,(bestSk(id,lv)||0)/L[1]*100)}%;background:var(--teal)"></i></div><p class="small" style="margin:8px 0 0">Hit the target and the app offers the next step after your workout.</p></div>${id==="planche"&&lv>=5&&!S.plan.days.push.ex.some(e=>/planche push-ups/i.test(e[0]))?`<div class="card tip"><span class="tic">${ico("up",20)}</span><div><b>Ready for planche push-ups</b><p>Your tuck planche is strong enough to start moving in it. Add tuck planche push-ups to Push day; the app upgrades them step by step.</p><button class="go" id="addppu" style="margin-top:10px;min-height:44px">Add to Push day</button></div></div>`:""}
 ${d3(L[0])}
 <div class="card"><b>How to do it</b><ul class="steps">${sd.how.map(t=>`<li>${t}</li>`).join("")}</ul></div>
 <div class="sec">Your path <span class="small">tap a step to set your level</span></div>
@@ -1363,6 +1366,7 @@ function vidsHTML(){return`<div class="sec" id="vidcard">Follow-along videos</di
 <label class="small" for="cdurl" style="display:block;margin-top:8px">Cool-down stretch video</label><input id="cdurl" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(cdURL())}" placeholder="Paste a YouTube link (optional)">
 <button class="go" id="vidsave" style="margin-top:10px;min-height:46px">Save videos</button></div>`}
 function hClick(b,id){
+if(id==="addppu"){S.plan.days.push.ex.push(["Tuck planche push-ups","r","3,3,3",120,0]);savePlan();toast("Tuck planche push-ups added to Push day ✓");quiet(render);return true}
 if(b.dataset.trophy){openTrophy(b.dataset.trophy);return true}
 if(id==="ytdone"){ytDone();return true}
 if(id==="cddone"){const x=S.sessions.find(q=>q.id===exd);if(x){x.cool=1;saveL();putSes(x);quiet(render);const ta=$("#sumtxt");if(ta)ta.value=summary(x);toast("Cool-down logged ✓")}return true}
