@@ -280,6 +280,10 @@ input[type=checkbox]{accent-color:var(--red)}
 .ladder{margin-top:14px;text-align:left;display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto;padding:2px}
 .lrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#ffffff08;border:1px solid transparent}
 .lrow b{display:block;font-size:14px}.lrow .small{display:block;font-size:12px;line-height:1.35}.lrow:not(.got) b{color:var(--mut)}.lrow.nx{border-color:#c8ff3e55;background:#c8ff3e0d}.lrow.nx b{color:var(--ink)}.lrow.foc{box-shadow:0 0 0 1.5px #ffffff40 inset}
+.bsec{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px}
+.cyccard{padding:16px}.cweeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}.cweeks span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cweeks span i{display:block;width:100%;height:0;border-radius:6px;background:var(--red);min-height:3px}.cweeks span{height:64px;justify-content:flex-end}.cweeks span::before{content:"";flex:1}
+.cweeks b{font-size:11px;font-weight:500;color:var(--mut)}.cweeks .cur b{color:var(--ink);font-weight:700}.cweeks .dl i{background:var(--teal)}
 </style>
 
 <script>
@@ -378,6 +382,16 @@ const totReps=()=>S.sessions.reduce((a,s)=>a+Object.entries(s.sets||{}).reduce((
 const totHours=()=>S.sessions.reduce((a,s)=>a+(s.end-s.start),0)/3.6e6;
 const nWorkouts=()=>S.sessions.filter(s=>isWorkout(s)||Object.keys(s.skills||{}).length).length;
 const nTests=()=>S.sessions.filter(s=>s.mode==="test").length;
+function cycleCardHTML(){const C=cyc(),x=cycleScore(C.n),p=C.n>1?cycleScore(C.n-1):null;if(!x)return"";
+const t=BADGES.filter(b=>b.u==="cyc").filter(b=>x.pct>=b.g).pop(),nx=BADGES.filter(b=>b.u==="cyc").find(b=>x.pct<b.g);
+return `<div class="card cyccard"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="small">Cycle ${C.n} score · week ${C.wk} of 6</div><div class="num" style="font-size:44px;line-height:1.05">${x.pct}<span style="font-size:22px;color:var(--mut)">%</span></div>
+<div class="small">${x.done} of ${x.total} planned training days${t?` · <b style="color:${TIER[t.t].c[0]}">${TIER[t.t].n}</b>`:""}${nx?` · ${Math.max(0,Math.ceil(nx.g/100*x.total)-x.done)} more for ${TIER[nx.t].n}`:""}</div></div>${medal(t||BID.cs30,!!t,58)}</div>
+<div class="cweeks">${x.weeks.map((c,i)=>`<span class="${i===C.wk-1?"cur":""}${i===5?" dl":""}"><i style="height:${Math.round(c/x.goal*100)}%"></i><b>${i===5?"Test":"W"+(i+1)}</b></span>`).join("")}</div>
+${p&&p.done?`<div class="small" style="margin-top:8px">Last cycle: ${p.pct}%</div>`:""}</div>`}
+function cycleScore(n){const g=S.plan.sched.filter(x=>x!=="rest").length;if(!g||n<1)return null;const st=S.prog.start+(n-1)*42*DAYMS,days=[...workDays()].map(kts),weeks=[];let done=0;
+for(let w=0;w<6;w++){const a=st+w*7*DAYMS,b=a+7*DAYMS,c=Math.min(g,days.filter(t=>t>=a&&t<b).length);weeks.push(c);done+=c}
+return{n,pct:Math.round(done/(g*6)*100),done,total:g*6,goal:g,weeks,start:st}}
+const bestCycleScore=()=>{const cur=cyc().n;let b=null;for(let n=1;n<=cur;n++){const x=cycleScore(n);if(x&&x.done&&(b==null||x.pct>b))b=x.pct}return b};
 function goalWeeks(){const g=S.plan.sched.filter(x=>x!=="rest").length,m={};workDays().forEach(k=>{const w=mondayOf(kts(k));(m[w]=m[w]||new Set()).add(k)});return Object.values(m).filter(x=>x.size>=g).length}
 const maxVO2=()=>{const a=(S.vo2||[]).map(x=>x.v).filter(v=>v>0);return a.length?Math.max(...a):null};
 const lowBF=()=>{const a=bodySeries("bf");return a.length?Math.min(...a.map(x=>x.v)):null};
@@ -402,6 +416,11 @@ B("gw40","Consistency","p","Perfect year","Hit your weekly goal in 40 weeks",goa
 B("t1","Consistency","s","Cycle complete","Finish your first test day",nTests,1),
 B("t4","Consistency","g","Half a year strong","Finish 4 test days",nTests,4),
 B("t8","Consistency","p","Year of strength","Finish 8 test days",nTests,8),
+B("cs30","Consistency","b","Cycle score 30%","Train 30% of the planned days in one 6-week cycle",bestCycleScore,30,"cyc"),
+B("cs50","Consistency","s","Cycle score 50%","Train half of the planned days in one 6-week cycle",bestCycleScore,50,"cyc"),
+B("cs70","Consistency","g","Cycle score 70%","Train 70% of the planned days in one 6-week cycle",bestCycleScore,70,"cyc"),
+B("cs90","Consistency","p","Cycle score 90%","Train 90% of the planned days in one 6-week cycle",bestCycleScore,90,"cyc"),
+B("cs100","Consistency","l","Perfect cycle","Train every planned day of a 6-week cycle: 100%",bestCycleScore,100,"cyc"),
 B("r1k","Volume","b","1,000 reps","Log 1,000 reps in total",totReps,1000,"reps"),
 B("r10k","Volume","s","10,000 reps","Log 10,000 reps in total",totReps,10000,"reps"),
 B("r50k","Volume","g","50,000 reps","Log 50,000 reps in total",totReps,50000,"reps"),
@@ -493,18 +512,19 @@ drop:"M50 3c12 22 35 40 35 62a35 35 0 0 1-70 0C15 43 38 25 50 3z",
 cal:"M20 12h60a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12H20A12 12 0 0 1 8 82V24a12 12 0 0 1 12-12z",
 plate:SEAL(10,47,42),star:SEAL(8,48,36),oct:POLY(8,47,Math.PI/8),lung:"M50 6c6 0 9 4 9 10v6c14-6 31 2 33 22 2 21-3 40-18 47-10 4-19-1-22-11-1-4-2-9-2-14 0 5-1 10-2 14-3 10-12 15-22 11C11 84 6 65 8 44c2-20 19-28 33-22v-6c0-6 3-10 9-10z",
 pill:"M30 8h40a22 22 0 0 1 22 22v40a22 22 0 0 1-22 22H30A22 22 0 0 1 8 70V30A22 22 0 0 1 30 8z",
-mon:"M14 14h72a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60l5 12H35l5-12H14A10 10 0 0 1 4 68V24a10 10 0 0 1 10-10z"};
-const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',
+sun:SEAL(16,48,43),mon:"M14 14h72a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60l5 12H35l5-12H14A10 10 0 0 1 4 68V24a10 10 0 0 1 10-10z"};
+const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M8 17h8"/>',
 cyc:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',grip:'<path d="M4 5h16M8 5v6a4 4 0 0 0 8 0V5M12 15v5"/>',
 hs:'<path d="M12 21v-4M12 13a2 2 0 1 0 0-.1M8 3l4 6 4-6M12 9v4"/>',lever:'<path d="M3 4h18M7 4v5M17 4v5M7 9h10"/><circle cx="5" cy="9" r="2"/>',dip:'<path d="M4 21V10M20 21V10M2 10h4M18 10h4M12 3a2 2 0 1 0 0 .1M12 7v6M8 11l4 4 4-4"/>',
 squat:'<path d="M12 4a2 2 0 1 0 0 .1M12 7v6l-4 3v4M12 13l4 3v4M8 10h8"/>',nordic:'<path d="M4 20h16M6 20l3-8 8-6"/><circle cx="18" cy="5" r="2"/>',scale:'<path d="M12 4a2 2 0 1 0 0 .1M5 21l2-9h10l2 9M9 16h6"/>'};
 const TRACKS=[
-{id:"T_work",c:"Consistency",n:"Workouts",sh:"hex",ic:()=>IC.bolt,ids:["first","w10","w25","w50","w100","w250"]},
+{id:"T_work",c:"Consistency",sec:"Workouts",n:"Workouts",sh:"hex",ic:()=>IC.bolt,ids:["first","w10","w25","w50","w100","w250"]},
 {id:"T_streak",c:"Consistency",n:"Streak",sh:"flame",ic:()=>IC.flame,ids:["st7","st14","st30","st60"]},
 {id:"T_goal",c:"Consistency",n:"Perfect weeks",sh:"cal",ic:()=>SYM.cal,ids:["gw4","gw12","gw40"]},
-{id:"T_cyc",c:"Consistency",n:"Cycles",sh:"circle",ic:()=>SYM.cyc,ids:["t1","t4","t8"]},
-{id:"T_reps",c:"Volume",n:"Total reps",sh:"plate",ic:()=>VOL,ids:["r1k","r10k","r50k","r100k"]},
-{id:"T_hours",c:"Volume",n:"Hours trained",sh:"circle",ic:()=>IC.clock,ids:["h10","h50","h100","h250"]},
+{id:"T_cs",c:"Consistency",n:"Cycle score",sh:"sun",ic:()=>SYM.gauge,ids:["cs30","cs50","cs70","cs90","cs100"]},
+{id:"T_cyc",c:"Consistency",sec:"Workouts",n:"Test days",sh:"circle",ic:()=>SYM.cyc,ids:["t1","t4","t8"]},
+{id:"T_reps",c:"Volume",sec:"Workouts",n:"Total reps",sh:"plate",ic:()=>VOL,ids:["r1k","r10k","r50k","r100k"]},
+{id:"T_hours",c:"Volume",sec:"Workouts",n:"Hours trained",sh:"circle",ic:()=>IC.clock,ids:["h10","h50","h100","h250"]},
 {id:"T_pu",c:"Push",n:"Push-ups",sh:"shield",ic:()=>GIC.Push,ids:["pu10","pu25","pu40","pu60"]},
 {id:"T_dip",c:"Push",n:"Dips",sh:"shield",ic:()=>SYM.dip,ids:["dip5","dip15","dip25"]},
 {id:"T_pushm",c:"Push",n:"Push mastery",sh:"shield",ic:()=>STAR,ids:["pike10","dia15","arch5","pp10","hspu1","hspu5","oap3"]},
@@ -523,6 +543,7 @@ const TRACKS=[
 const TRK=Object.fromEntries(TRACKS.map(t=>[t.id,t])),TRK_OF={};TRACKS.forEach(t=>t.ids.forEach(id=>TRK_OF[id]=t));
 // any badge not listed above still gets a track of its own, so nothing can go missing
 BADGES.forEach(b=>{if(!TRK_OF[b.id]){const t={id:"T_"+b.id,c:b.c,n:b.n,sh:"hex",ic:()=>CATS()[b.c],ids:[b.id]};TRACKS.push(t);TRK[t.id]=t;TRK_OF[b.id]=t}});
+const SECTIONS=["Consistency","Workouts","Push","Pull","Legs","Core","Skills","Body","Heart"],secOf=t=>t.sec||t.c;
 function trackState(t){const got=t.ids.filter(id=>(S.ach||{})[id]),top=got.length?BID[t.ids.filter(id=>(S.ach||{})[id]).pop()]:null,next=t.ids.map(id=>BID[id]).find(b=>b&&!(S.ach||{})[b.id])||null;
 return{got:got.length,of:t.ids.length,top,next,ns:next?bState(next):null}}
 
@@ -537,7 +558,7 @@ return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}
 <g transform="translate(${50-12*ks} ${(T0.sh==="flame"||T0.sh==="drop"?56:T0.sh==="heart"?47:T0.sh==="mon"?46:50)-12*ks}) scale(${ks})" fill="none" stroke="#fff" stroke-width="${(2.1*2/ks).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${T0.ic()}</g>
 ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill="#6b6f76"/><path d="M8.5 13h9v7h-9zM10.5 13v-2.5a2.5 2.5 0 0 1 5 0V13" fill="none" stroke="#fff" stroke-width="2"/></g>`}${b.t==="l"&&earned?`<circle cx="50" cy="50" r="46" fill="none" stroke="url(#${id})" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`:""}</svg>`}
 const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
-function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
+function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;if(b.u==="cyc")return s.v==null?"No cycle started yet":`Best cycle: ${s.v}% · goal ${b.g}%`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
 let bcat="All",bopen=null;
 function badgesView(){const L=lvl(),earned=Object.keys(S.ach||{}).filter(id=>BID[id]).length,st=BADGES.map(b=>({b,s:bState(b),e:!!(S.ach||{})[b.id]}));
 const next=TRACKS.map(t=>{const q=trackState(t);return q.next?{b:q.next,s:q.ns}:null}).filter(x=>x&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
@@ -546,8 +567,9 @@ app.innerHTML=`<div class="hd"><div><h1>Badges</h1><div class="small">${earned} 
 <div class="lvcard"><div class="lvtop"><div><div class="small" style="color:#ffffffb3">Athlete level</div><div class="lvname">${L.name}</div></div><div class="lvxp"><span class="num" data-count="${L.x}">${L.x}</span><span class="small" style="color:#ffffffb3">XP</span></div></div>
 <div class="bar lvbar"><i style="width:${Math.round(L.p*100)}%"></i></div><div class="small" style="color:#ffffffb3;margin-top:6px">${L.next?`${L.need} XP to ${L.next}`:"Highest level reached"} · Bronze 10 · Silver 25 · Gold 50 · Platinum 100 · Legendary 250 XP</div></div>
 ${next.length?`<div class="sec">Up next</div><div class="list">${next.map(({b,s})=>`<button class="it" data-bd="${b.id}"><span class="mwrap">${medal(b,false,40)}</span><span><b>${b.n}</b><span class="small">${progTxt(b,s)}</span><span class="bar" style="margin-top:6px"><i style="width:${Math.round(s.p*100)}%"></i></span></span><span class="r">${TIER[b.t].n}</span></button>`).join("")}</div>`:""}
-<div class="seg sm cats">${["All",...Object.keys(CATS())].map(c=>`<button data-bcat="${c}" aria-pressed="${c===bcat}">${c}</button>`).join("")}</div>
-<div class="bgrid">${TRACKS.filter(t=>bcat==="All"||t.c===bcat).map(t=>{const q=trackState(t),b=q.top||q.next||BID[t.ids[0]];return `<button class="bcell${q.top?" got":""}" data-bd="${t.id}">${medal(b,!!q.top,62)}<b>${t.n}</b><span class="small">${q.top?`${TIER[q.top.t].n} · ${q.got}/${q.of}`:`${Math.round((q.ns?q.ns.p:0)*100)}% to ${TIER[b.t].n}`}</span>${q.got?`<span class="pips">${t.ids.map(i=>`<i${(S.ach||{})[i]?` style="background:${TIER[BID[i].t].c[0]}"`:""}></i>`).join("")}</span>`:""}</button>`}).join("")}</div>
+<div class="seg sm cats">${["All",...SECTIONS].map(c=>`<button data-bcat="${c}" aria-pressed="${c===bcat}">${c}</button>`).join("")}</div>
+${SECTIONS.filter(sc=>bcat==="All"||bcat===sc).map(sc=>{const ts=TRACKS.filter(t=>secOf(t)===sc);if(!ts.length)return"";const g=ts.reduce((a,t)=>a+trackState(t).got,0),o=ts.reduce((a,t)=>a+t.ids.length,0);
+return `<div class="sec bsec">${sc}<span class="small">${g}/${o} levels</span></div><div class="bgrid">${ts.map(t=>{const q=trackState(t),b=q.top||q.next||BID[t.ids[0]];return `<button class="bcell${q.top?" got":""}" data-bd="${t.id}">${medal(b,!!q.top,62)}<b>${t.n}</b><span class="small">${q.top?`${TIER[q.top.t].n} · ${q.got}/${q.of}`:`${Math.round((q.ns?q.ns.p:0)*100)}% to ${TIER[b.t].n}`}</span>${q.got?`<span class="pips">${t.ids.map(i=>`<i${(S.ach||{})[i]?` style="background:${TIER[BID[i].t].c[0]}"`:""}></i>`).join("")}</span>`:""}</button>`}).join("")}</div>`}).join("")}
 ${bopen?trackSheet(bopen):""}`}
 function trackSheet(id){const t=TRK[id]||TRK_OF[id];if(!t)return"";const q=trackState(t),b=q.top||q.next||BID[t.ids[0]],foc=BID[id]?id:null;
 return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${esc(t.n)}">${medal(b,!!q.top,116)}<div class="tierpill t-${b.t}">${q.top?`${TIER[q.top.t].n} · level ${q.got} of ${q.of}`:`Not unlocked yet · ${q.of} levels`}</div><h2>${esc(t.n)}</h2>
@@ -908,7 +930,7 @@ const c=dn.has(k)?"dn":stOnly.has(k)?"st":sch&&d<today&&ss.length&&d>=new Date(M
 cal+=`<span class="${c}${+d===+today?" td":""}">${i}</span>`}
 const prs=[...allEx().keys()].map(n=>[n,best(n)]).filter(x=>x[1]!=null);
 const lastBw=S.bw.slice(-1)[0];
-app.innerHTML=`<div class="hd"><h1>Progress</h1></div><button class="card nextb" id="toreport"><span class="tic">${ico("list",20)}</span><span><span class="small">${dshort(mondayOf(Date.now()))} – today</span><b style="display:block">Weekly report</b></span><span class="chev">›</span></button>${yearHTML()}${insightsHTML()}
+app.innerHTML=`<div class="hd"><h1>Progress</h1></div><button class="card nextb" id="toreport"><span class="tic">${ico("list",20)}</span><span><span class="small">${dshort(mondayOf(Date.now()))} – today</span><b style="display:block">Weekly report</b></span><span class="chev">›</span></button>${cycleCardHTML()}${yearHTML()}${insightsHTML()}
 <div class="kpis"><div class="card kpi"><div class="num flame" style="display:flex;align-items:center;gap:6px">${ico("flame",30)}${st.cur}</div><div class="lab">Current streak · best ${st.best}</div></div><div class="card kpi"><div class="num">${w.done}<span style="font-size:24px;color:var(--mut)">/${w.goal}</span></div><div class="lab">This week</div><div class="bar"><i style="width:${Math.min(100,w.done/w.goal*100)}%"></i></div></div>
 <div class="card kpi"><div class="num">${wk.length}</div><div class="lab">Workouts total</div></div><div class="card kpi"><div class="num">${Math.round(ss.reduce((a,s)=>a+(s.end-s.start),0)/3.6e6*10)/10}</div><div class="lab">Hours trained</div></div></div>
 ${(()=>{const wk8=[...Array(8)].map((_,i)=>{const s0=w.mon-(7-i)*7*864e5;return{t:s0,v:ss.filter(s=>s.start>=s0&&s.start<s0+7*864e5).reduce((a,s)=>a+Object.values(s.sets).flat().length,0)}}),mx=Math.max(10,...wk8.map(x=>x.v));
