@@ -48,7 +48,7 @@ nav button[aria-current=page]{color:var(--red)}
 nav[hidden]{display:none}
 </style>
 <div id="app"></div>
-<nav id="nav">
+<nav id="nav"><i class="ind" aria-hidden="true"></i>
 <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
 <button data-v="lib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M12 10l-5 3M12 10l5 3M12 15l-4 6M12 15l4 6"/></svg>Exercises</button>
 <button data-v="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
@@ -169,25 +169,16 @@ details.er>summary>span:first-child{flex:1;min-width:0}details.er>summary b{disp
 details.er .ed{border-top:1px dashed var(--line);background:var(--soft)}details.er .ed input,details.er .ed select{background:var(--card)}
 #cloud{margin:0}
 /* motion: one consistent, quick ease; all of it is switched off by prefers-reduced-motion above */
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
 @keyframes slidein{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 @keyframes toastin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes breathe{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.55;transform:scale(1.12)}}
-@keyframes grow{from{transform:scaleX(0)}}
-#app.enter>*{animation:rise .34s cubic-bezier(.2,.8,.2,1) both}
-#app.enter>*:nth-child(2){animation-delay:.04s}#app.enter>*:nth-child(3){animation-delay:.08s}#app.enter>*:nth-child(4){animation-delay:.12s}#app.enter>*:nth-child(5){animation-delay:.16s}#app.enter>*:nth-child(n+6){animation-delay:.2s}
-#app.step .run>*:not(.runtop):not(.prog){animation:slidein .3s cubic-bezier(.2,.8,.2,1) both}
-button,.watch,summary{transition:transform .12s ease,background-color .2s,border-color .2s,color .2s}
-button:active,.watch:active,summary:active{transform:scale(.97)}
-.toast{animation:toastin .22s ease-out both}
+
 .hero .glow{animation:breathe 7s ease-in-out infinite}
-.bar i{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+
 .prog i{transition:width .4s cubic-bezier(.2,.8,.2,1)}
 #arc{transition:stroke-dashoffset .25s linear}
-.okpop{position:fixed;left:50%;top:45%;width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:46px;font-weight:700;z-index:20;pointer-events:none;animation:pop .62s ease-out both;box-shadow:0 10px 30px -8px #ff3b2588}
-.okpop.s{background:var(--teal);box-shadow:0 10px 30px -8px #14c8ff88}
-details.blk>summary+*,details.er>summary+*{animation:rise .25s ease-out both}
+details.blk>summary+*,details.er>summary+*{animation:fadein .2s var(--ease) both}
 .lvcard{background:linear-gradient(140deg,#1d1e24,#0c0c0f);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden;border:1px solid light-dark(transparent,#ffffff17)}
 .lvcard::after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;background:radial-gradient(circle,#ff8a1f55,transparent 65%);pointer-events:none}
 .lvtop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;position:relative}.lvname{font-size:28px;font-weight:700;letter-spacing:-.02em}.lvxp{text-align:right}.lvxp .num{font-size:40px;display:block}
@@ -197,15 +188,14 @@ details.blk>summary+*,details.er>summary+*{animation:rise .25s ease-out both}
 .bcell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:18px;text-align:center;min-height:0}.bcell b{font-size:13px;line-height:1.2}.bcell .small{font-size:11px}
 .bcell:not(.got) b{color:var(--mut)}.medal.locked{opacity:.55}.bcell.got .medal{filter:drop-shadow(0 4px 10px #0003)}
 .mwrap{display:grid;place-items:center;width:40px}
-.sheetbg{position:fixed;inset:0;background:#0008;z-index:30;animation:rise .2s ease-out both}
+.sheetbg{position:fixed;inset:0;background:#0008;z-index:30;animation:fadein .2s ease-out both}
 .sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(560px,100%);background:var(--card);border-radius:26px 26px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));z-index:31;text-align:center;animation:sheetin .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-#app.enter>.sheet{animation:sheetin .32s cubic-bezier(.2,.8,.2,1) both}#app.enter>.sheetbg{animation:rise .2s ease-out both}
+#app.enter>.sheet{animation:sheetin .32s cubic-bezier(.2,.8,.2,1) both}#app.enter>.sheetbg{animation:fadein .2s ease-out both}
 .sheet h2{font-size:26px;margin:10px 0 4px}.sheet p{color:var(--mut);margin:0 0 12px}.sheet .medal{filter:drop-shadow(0 8px 18px #0004);display:block;margin:0 auto}
 .tierpill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;margin-top:8px;color:#fff}.t-b{background:#a85a2a}.t-s{background:#8a939e}.t-g{background:#c48a0c}.t-p{background:#2f9fc4}.t-l{background:linear-gradient(90deg,#ff8a1f,#c21f7a)}
 .earned{display:inline-block;background:var(--tealk);color:var(--teal);font-weight:600;border-radius:12px;padding:8px 12px}
-.newb{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}.nb{flex:none;width:130px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:20px;animation:medalin .6s cubic-bezier(.2,1.4,.4,1) both}.nb b{font-size:14px}
-@keyframes medalin{from{opacity:0;transform:scale(.5) rotate(-12deg)}to{opacity:1;transform:none}}
+.newb{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}.nb{flex:none;width:130px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:20px}.nb b{font-size:14px}
 .nextb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:20px;width:100%;text-align:left;min-height:0}
 .toast{display:flex;align-items:center;max-width:92vw;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
 
@@ -236,7 +226,7 @@ h1,h2,.hd h1{letter-spacing:-.035em}.hd h1{font-size:31px}
 #app{padding-bottom:124px}
 nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0 auto;max-width:536px;padding:6px;gap:2px;border:1px solid #ffffff21;border-radius:24px;background:#16132be6;box-shadow:0 18px 40px -16px #000}
 nav button{min-height:56px;border-radius:18px;font-size:11px}nav button[aria-current=page]{background:var(--red);color:var(--on)}
-.watch .play,.okpop,.cal .dn{color:var(--on)}.okpop{box-shadow:0 10px 30px -8px #c8ff3e88}.okpop.s{box-shadow:0 10px 30px -8px #14c8ff88}
+.watch .play,.cal .dn{color:var(--on)}
 .seg button[aria-pressed=true],.chg[aria-expanded=true]{background:var(--red);color:var(--on);border-color:var(--red)}.chgp{border-color:#c8ff3e66}
 .pr{background:var(--vio)}.b-skills{background:var(--vio)}
 .bn{font:700 14px "Space Grotesk",sans-serif}
@@ -245,6 +235,29 @@ nav button{min-height:56px;border-radius:18px;font-size:11px}nav button[aria-cur
 .sheet{background:var(--solid);border:1px solid var(--line);border-bottom:0}.sheetbg{background:#05040dcc}
 .toast{background:var(--ink);color:var(--on);bottom:calc(96px + env(safe-area-inset-bottom))}.toast button{color:#5a3df0}
 .counter button{background:#ffffff12}
+
+/* MOTION POLISH: one easing for everything, no grey tap flash, one sliding tab pill */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.25,.45,1)}
+*{-webkit-tap-highlight-color:transparent}
+nav{isolation:isolate}
+nav .ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:var(--red);box-shadow:0 8px 22px -8px #c8ff3eb3;z-index:0;opacity:0;pointer-events:none;transition:transform .42s var(--spring),width .42s var(--spring),opacity .2s}
+nav button,nav button[aria-current=page]{position:relative;z-index:1;background:transparent;transition:color .3s var(--ease)}
+nav:not([hidden]){animation:navin .4s var(--ease) both}
+@keyframes navin{from{opacity:0}}
+@keyframes fadein{from{opacity:0}}
+#app.enter>*{animation:rise .3s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app.step .run>*:not(.runtop):not(.prog){animation:slidein .32s var(--ease) both}
+button,.watch,summary{transition:transform .12s var(--ease)}
+.go:active,.counter button:active,.feel button:active,.upb button:active,.chgb button:active{transform:scale(.97)}
+.it:active,.bcell:active,.nextb:active,.watch:active,summary:active,.strip button:active,.seg button:active,.qrow button:active{background-color:#ffffff14}
+.go:active{box-shadow:0 6px 18px -10px #c8ff3ea6}
+.toast{animation:toastin .26s var(--spring) both}.toast.out{animation:toastout .22s ease-in both}
+@keyframes toastout{to{opacity:0;transform:translate(-50%,10px)}}
+@keyframes sheetout{to{transform:translateY(60px);opacity:0}}@keyframes fadeout{to{opacity:0}}
+.chev{transition:transform .2s var(--ease)}
+
+.sheet{will-change:transform}
 </style>
 
 <script>
@@ -312,8 +325,9 @@ const isWorkout=s=>Object.keys(s.sets||{}).length>0;
 function snap(label,ses){UNDO.push({label,plan:clone(S.plan),ses:ses?clone(ses):null});if(UNDO.length>30)UNDO.shift();saveU()}
 function undo(){const u=UNDO.pop();document.querySelectorAll(".toast").forEach(t=>t.remove());if(!u)return toast("Nothing to undo");S.plan=u.plan;
 if(u.ses){S.sessions.push(u.ses);S.sessions.sort((a,b)=>a.start-b.start);putSes(u.ses)}savePlan();saveU();toast("Undone: "+u.label);if(view==="ses")view="prog";render()}
-function toastU(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.innerHTML=`<span>${esc(t)}</span><button id="undo">Undo</button>`;document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
-function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function toastU(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.innerHTML=`<span>${esc(t)}</span><button id="undo">Undo</button>`;document.body.appendChild(d);bye(d,6000)}
+function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);bye(d,1800)}
+function bye(d,ms){setTimeout(()=>{if(still){d.remove();return}d.classList.add("out");setTimeout(()=>d.remove(),220)},ms)}
 
 // ===== exercise grouping (muscle group by name) =====
 const MATCH=[[/deadlift|nordic/,"bridge"],[/knee push/,"kneepush"],[/knee raise|leg raise|windshield|l-sit|toes-to-bar/,"kneeraise"],[/scapular pull/,"hang"],[/push|planche|dip/,"pushup"],[/plank|hollow/,"plank"],[/pull-?up|chin|muscle/,"pullup"],[/hang/,"hang"],[/row/,"row"],[/jump|box/,"jumpsquat"],[/split|lunge|bulgarian|step/,"lunge"],[/wall sit/,"wallsit"],[/deep squat|squat hold|ankle/,"deepsquat"],[/squat|pistol/,"squat"],[/bridge|thrust|hip/,"bridge"],[/calf/,"calf"],[/leg swing/,"legswing"],[/cat|cow|thread|thoracic|t-spine/,"catcow"],[/child|pigeon|cobra|hamstring|couch/,"child"],[/arm|chest|dislocat|wrist|shoulder|lat|neck|forearm|angel|reach/,"arms"]];
@@ -452,7 +466,7 @@ ${bopen?badgeSheet(BID[bopen]):""}`}
 function badgeSheet(b){const s=bState(b),e=(S.ach||{})[b.id];return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${b.n}">${medal(b,!!e,120)}<div class="tierpill t-${b.t}">${TIER[b.t].n} · ${TIER[b.t].xp} XP</div><h2>${b.n}</h2><p>${b.d}</p>
 ${e?`<div class="earned">✓ Earned ${new Date(e).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}</div>`:`<div class="small">${progTxt(b,s)}</div><div class="bar" style="margin:8px 0 0"><i style="width:${Math.round(s.p*100)}%"></i></div>`}
 <button class="go" data-bclose="1" style="margin-top:16px">Close</button></div>`}
-function newBadgesHTML(ids){if(!ids||!ids.length)return"";return `<div class="sec">New badge${ids.length>1?"s":""} unlocked 🎉</div><div class="newb">${ids.filter(i=>BID[i]).map((id,i)=>`<button class="nb" data-bd2="${id}" style="animation-delay:${.15+i*.12}s">${medal(BID[id],true,72)}<b>${BID[id].n}</b><span class="small">${TIER[BID[id].t].n} · +${TIER[BID[id].t].xp} XP</span></button>`).join("")}</div>`}
+function newBadgesHTML(ids){if(!ids||!ids.length)return"";return `<div class="sec">New badge${ids.length>1?"s":""} unlocked 🎉</div><div class="newb">${ids.filter(i=>BID[i]).map((id,i)=>`<button class="nb" data-bd2="${id}">${medal(BID[id],true,72)}<b>${BID[id].n}</b><span class="small">${TIER[BID[id].t].n} · +${TIER[BID[id].t].xp} XP</span></button>`).join("")}</div>`}
 
 // ===== body: weight + body fat from manual entries and Health Connect =====
 let HC={w:[],bf:[],at:0,on:false};try{HC={...HC,...JSON.parse(localStorage.getItem("cali3_hc")||"{}")}}catch(e){}
@@ -651,7 +665,7 @@ R.chg=false;R.val=null;R.hold=null;saveL();runView()}
 function adjustTarget(a){const st=R.steps[R.i];R.steps.slice(R.i).forEach(x=>{if(x.t==="x"&&x.name===st.name&&x.g!=="max")x.g=Math.max(1,x.g+a)});
 if($("#chgplan")&&$("#chgplan").checked&&st.kind==="ex"){snap("Changed "+st.name);KEYS.forEach(k=>S.plan.days[k].ex.forEach(e=>{if(e[0]===st.name)e[2]=scaleT(e[2],1,a)}));savePlan();R.chgPlan=true}
 R.chg=false;R.val=null;saveL();toast("Target now "+st.g+unitS(st.type));runView()}
-function logVal(v){const st=R.steps[R.i];okPop(st.kind==="skill");
+function logVal(v){const st=R.steps[R.i];
 if(st.kind==="skill"){(R.skills[st.sk]=R.skills[st.sk]||[])[st.j]=v;R.skl[st.sk]=st.lv??(S.sk[st.sk]||0);R.skn[st.sk]=st.name}
 else{(R.sets[st.name]=R.sets[st.name]||[])[st.j]=v;R.types[st.name]=st.type;if(st.warm)R.warm[st.name]=1;
 if(/weighted/i.test(st.name)){const k=parseFloat(String(R.kgv||"").replace(",","."));(R.kg[st.name]=R.kg[st.name]||[])[st.j]=k>0?k:0}}
@@ -836,17 +850,25 @@ app.innerHTML=`<button class="ghost" data-v="prog" style="padding:0;margin-botto
 
 
 // ===== motion helpers =====
-let lastKey="";
+let lastKey="",navReady=false;
+// one sliding pill under the active tab (instead of two buttons fading separately)
+function navInd(instant){const n=$("#nav"),b=n.querySelector("button[aria-current]"),i=n.querySelector(".ind");if(!i)return;if(!b){i.style.opacity=0;return}
+if(instant||still)i.style.transition="none";i.style.opacity=1;i.style.width=b.offsetWidth+"px";i.style.transform=`translateX(${b.offsetLeft}px)`;if(instant||still){void i.offsetWidth;i.style.transition=""}navReady=true}
+addEventListener("resize",()=>{if(!$("#nav").hidden)navInd(true)});
+function soft(sel){if(still)return;app.querySelectorAll(sel).forEach(e=>e.animate([{opacity:.35,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"}))}
+// badge sheet opens and closes on top of the page: the page itself is never rebuilt, so nothing behind it moves
+function openSheet(id){if(!BID[id])return;bopen=id;app.querySelectorAll(".sheetbg,.sheet").forEach(x=>x.remove());app.insertAdjacentHTML("beforeend",badgeSheet(BID[id]))}
+function closeSheet(){bopen=null;const els=app.querySelectorAll(".sheet,.sheetbg");if(still){els.forEach(x=>x.remove());return}
+els.forEach(x=>x.style.animation=(x.classList.contains("sheet")?"sheetout":"fadeout")+" .2s ease-in both");setTimeout(()=>els.forEach(x=>x.remove()),190)}
+// re-render the same screen in place: keep scroll positions and don't replay entrance effects
+function quiet(fn){const y=scrollY,c0=app.querySelector(".cats"),sl=c0?c0.scrollLeft:0;app.classList.add("quiet");fn();const c=app.querySelector(".cats");if(c)c.scrollLeft=sl;scrollTo(0,y)}
 function anim(){const key=view+"|"+(view==="run"&&R?R.i+R.phase:exd||"");if(key===lastKey)return;const same=lastKey.split("|")[0]===view;lastKey=key;
-app.classList.remove("enter","step");void app.offsetWidth;app.classList.add(view==="run"&&same?"step":"enter");countUp()}
-function countUp(){if(still)return;app.querySelectorAll("[data-count]").forEach(el=>{const to=+el.dataset.count;if(!(to>0))return;const t0=performance.now(),d=700,suf=el.dataset.suf||"";
-const f=now=>{const k=Math.min(1,(now-t0)/d),v=Math.round(to*(1-Math.pow(1-k,3)));el.firstChild.nodeValue=v+suf;if(k<1)requestAnimationFrame(f)};el.firstChild.nodeValue="0"+suf;requestAnimationFrame(f)})}
-function okPop(teal){if(still)return;const d=document.createElement("div");d.className="okpop"+(teal?" s":"");d.textContent="✓";document.body.appendChild(d);setTimeout(()=>d.remove(),700)}
+app.classList.remove("enter","step","quiet");void app.offsetWidth;app.classList.add(view==="run"&&same?"step":"enter")}
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ===== render + routing =====
-function render(){$("#nav").hidden=view==="run";const tab={home:"home",lib:"lib",exd:"lib",prog:"prog",ses:"prog",plan:"plan",badges:"badges",done:"home",skd:"lib"}[view];
-document.querySelectorAll("#nav button").forEach(b=>{if(b.dataset.v===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+function render(){const nv=$("#nav"),wasH=nv.hidden;nv.hidden=view==="run";const tab={home:"home",lib:"lib",exd:"lib",prog:"prog",ses:"prog",plan:"plan",badges:"badges",done:"home",skd:"lib"}[view];
+document.querySelectorAll("#nav button").forEach(b=>{if(b.dataset.v===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(!nv.hidden)navInd(wasH||!navReady);
 charts=[];({home,run:runView,done:doneView,lib:libView,exd:exdView,prog:progView,plan:planView,ses:sesView,skd:skdView,badges:badgesView})[view]();anim()}
 
 // ===== timers (rest, stretch countdown, hold stopwatch) with pause =====
@@ -875,22 +897,22 @@ else if(t.id==="note"){const s=S.sessions.find(x=>x.id===exd);if(s){s.note=t.val
 app.addEventListener("change",e=>{const t=e.target;if(t.dataset.xf){const[i,f]=t.dataset.xf.split(",");snap("Changed finisher");const X=S.plan.xtra[+i]=S.plan.xtra[+i]||{sk:[]};if(f==="t"){X.fin=t.value?{t:t.value,m:(X.fin&&X.fin.m)||8,x:(X.fin&&X.fin.x)||"5 pull-ups · 10 push-ups · 15 squats"}:null}else if(X.fin){X.fin[f]=f==="m"?Math.max(1,parseInt(t.value)||8):t.value}savePlan();const y=scrollY;planView();scrollTo(0,y);return}if(t.id==="bkin"&&t.files[0]){importBackup(t.files[0]);return}if(t.dataset.sd){snap("Changed week");S.plan.sched[+t.dataset.sd]=t.value;savePlan()}
 else if(t.id==="snd"||t.id==="vib"){S.set[t.id==="snd"?"sound":"vib"]=t.checked?1:0;savePlan()}
 else if(t.dataset.f&&t.tagName==="SELECT"){const y=scrollY;planView();scrollTo(0,y)}});
-document.addEventListener("click",e=>{if(e.target.dataset&&e.target.dataset.bclose&&e.target.tagName!=="BUTTON"){bopen=null;badgesView();return}const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.id;
+document.addEventListener("click",e=>{if(e.target.dataset&&e.target.dataset.bclose&&e.target.tagName!=="BUTTON"){closeSheet();return}const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.id;
 try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.state==="suspended"&&ac.resume()}catch(x){}
 const go=v=>{view=v;render();scrollTo(0,0)};
 if(b.dataset.v)go(b.dataset.v);
 else if(id==="undo")undo();
-else if(b.dataset.bcat){bcat=b.dataset.bcat;badgesView()}
-else if(b.dataset.bd){bopen=b.dataset.bd;if(view!=="badges"){view="badges";render()}else badgesView()}
+else if(b.dataset.bcat){bcat=b.dataset.bcat;quiet(badgesView)}
+else if(b.dataset.bd){if(view!=="badges"){bopen=b.dataset.bd;view="badges";render()}else openSheet(b.dataset.bd)}
 else if(b.dataset.bd2){bopen=b.dataset.bd2;view="badges";render();scrollTo(0,0)}
-else if(b.dataset.bclose){bopen=null;badgesView()}
+else if(b.dataset.bclose){closeSheet()}
 else if(id==="hcon"){OPEN.add("set");try{NATIVE.healthRequest()}catch(e){toast("Update the Leverage app first")}}
 else if(id==="hcread"){try{NATIVE.healthRead(400);toast("Reading…")}catch(e){}}
 else if(id==="hcoff"){HC={w:[],bf:[],at:0,on:false};saveHC();planView()}
 else if(id==="hcplay"){location.href="https://play.google.com/store/apps/details?id=com.google.android.apps.healthdata"}
 else if(/^fb/.test(id))fbAct(id);
 else if(id==="bkout")exportBackup();
-else if(b.dataset.pick){pick=+b.dataset.pick;home()}
+else if(b.dataset.pick){pick=+b.dataset.pick;home();soft(".hero,#app>.sec,#app>details.blk,#app>.tip")}
 else if(b.dataset.up!=null){const d=+b.dataset.d;snap("Changed "+b.dataset.up);const nn=changeEx(b.dataset.up,d);toastU(d>0?"Upgraded to "+nn+" 💪":d<0?"Switched to "+nn:"Targets raised");if(view==="exd"){exd=nn;exdView()}else if(view==="done"){b.closest(".up2").innerHTML=`<span class="small">✓ ${esc(nn)}: ${esc(planEx(nn)[2])}</span>`}else render()}
 else if(b.dataset.skup){const id=b.dataset.skup;skillUp(id,(S.sk[id]||0)+1);toast("New step: "+skStep(id)[0]+" 🎉");b.closest(".up2").querySelector(".upb").innerHTML=`<span class="small">✓ Next time: ${esc(skStep(id)[0])}</span>`}
 else if(b.dataset.skset){const[id,i]=b.dataset.skset.split(",");skillUp(id,+i);skdView()}
