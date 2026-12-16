@@ -284,6 +284,11 @@ input[type=checkbox]{accent-color:var(--red)}
 .cyccard{padding:16px}.cweeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}.cweeks span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .cweeks span i{display:block;width:100%;height:0;border-radius:6px;background:var(--red);min-height:3px}.cweeks span{height:64px;justify-content:flex-end}.cweeks span::before{content:"";flex:1}
 .cweeks b{font-size:11px;font-weight:500;color:var(--mut)}.cweeks .cur b{color:var(--ink);font-weight:700}.cweeks .dl i{background:var(--teal)}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:18px;min-height:0}
+.tcell b{font-size:13px}.tcell .small{font-size:11px}.tcell:not(.got) b{color:var(--mut)}.trophy.locked{opacity:.75}.tcell.got .trophy{filter:drop-shadow(0 6px 12px #0006)}
+.bsech{display:flex;align-items:center;gap:8px;padding:0;min-height:0;background:none;border:0;font:inherit;color:inherit}.bsech .trophy{margin-top:-4px}
+.ladder .lrow{width:100%;font:inherit;color:inherit;text-align:left;min-height:0;cursor:pointer}
+.sheet .trophy{display:block;margin:0 auto 4px}.ladder .lrow{margin:0;min-height:58px}
 </style>
 
 <script>
@@ -442,7 +447,11 @@ B("arch5","Push","s","Archer","5 archer push-ups in one set",r(/archer push-ups/
 B("pp10","Push","g","Planche lean","10 pseudo planche push-ups in one set",r(/pseudo planche push-ups/),10,"reps"),
 B("hspu1","Push","g","Upside down","Your first wall handstand push-up",r(/^(deficit )?wall handstand push-ups/),1,"reps"),
 B("hspu5","Push","p","Overhead strength","5 wall handstand push-ups in one set",r(/^(deficit )?wall handstand push-ups/),5,"reps"),
-B("oap3","Push","l","One-arm push-up","3 one-arm push-up negatives per arm",r(/one-arm push-up/),3,"reps"),
+B("oap3","Push","p","One-arm negatives","3 one-arm push-up negatives per arm",r(/one-arm push-up negatives/),3,"reps"),
+B("oap1","Push","l","One-arm push-up","A full one-arm push-up on each arm",r(/^one-arm push-ups?( to failure)?$/),1,"reps"),
+B("pt1","Push","b","Knee push-ups","10 knee push-ups in one set",r(/^knee push-ups/),10,"reps"),
+B("pt2","Push","b","Push-ups","10 full push-ups in one set",r(/^(max )?push-ups( to failure)?$/),10,"reps"),
+B("pt4","Push","s","Decline push-ups","10 decline push-ups in one set",r(/^decline push-ups/),10,"reps"),
 B("pl1","Pull","b","First pull-up","Your first strict pull-up",r(/^(max )?pull-ups( to failure)?$/),1,"reps"),
 B("pl5","Pull","b","Pull-ups ×5","5 pull-ups in one set",r(/^(max )?pull-ups( to failure)?$/),5,"reps"),
 B("pl10","Pull","s","Pull-ups ×10","10 pull-ups in one set",r(/^(max )?pull-ups( to failure)?$/),10,"reps"),
@@ -513,7 +522,7 @@ cal:"M20 12h60a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12H20A12 12 0 0 1 8 82V24a12 
 plate:SEAL(10,47,42),star:SEAL(8,48,36),oct:POLY(8,47,Math.PI/8),lung:"M50 6c6 0 9 4 9 10v6c14-6 31 2 33 22 2 21-3 40-18 47-10 4-19-1-22-11-1-4-2-9-2-14 0 5-1 10-2 14-3 10-12 15-22 11C11 84 6 65 8 44c2-20 19-28 33-22v-6c0-6 3-10 9-10z",
 pill:"M30 8h40a22 22 0 0 1 22 22v40a22 22 0 0 1-22 22H30A22 22 0 0 1 8 70V30A22 22 0 0 1 30 8z",
 sun:SEAL(16,48,43),mon:"M14 14h72a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60l5 12H35l5-12H14A10 10 0 0 1 4 68V24a10 10 0 0 1 10-10z"};
-const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M8 17h8"/>',
+const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M8 17h8"/>',tree:'<path d="M12 21v-5M12 3 7 9h3l-4 5h12l-4-5h3z"/>',
 cyc:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',grip:'<path d="M4 5h16M8 5v6a4 4 0 0 0 8 0V5M12 15v5"/>',
 hs:'<path d="M12 21v-4M12 13a2 2 0 1 0 0-.1M8 3l4 6 4-6M12 9v4"/>',lever:'<path d="M3 4h18M7 4v5M17 4v5M7 9h10"/><circle cx="5" cy="9" r="2"/>',dip:'<path d="M4 21V10M20 21V10M2 10h4M18 10h4M12 3a2 2 0 1 0 0 .1M12 7v6M8 11l4 4 4-4"/>',
 squat:'<path d="M12 4a2 2 0 1 0 0 .1M12 7v6l-4 3v4M12 13l4 3v4M8 10h8"/>',nordic:'<path d="M4 20h16M6 20l3-8 8-6"/><circle cx="18" cy="5" r="2"/>',scale:'<path d="M12 4a2 2 0 1 0 0 .1M5 21l2-9h10l2 9M9 16h6"/>'};
@@ -527,7 +536,8 @@ const TRACKS=[
 {id:"T_hours",c:"Volume",sec:"Workouts",n:"Hours trained",sh:"circle",ic:()=>IC.clock,ids:["h10","h50","h100","h250"]},
 {id:"T_pu",c:"Push",n:"Push-ups",sh:"shield",ic:()=>GIC.Push,ids:["pu10","pu25","pu40","pu60"]},
 {id:"T_dip",c:"Push",n:"Dips",sh:"shield",ic:()=>SYM.dip,ids:["dip5","dip15","dip25"]},
-{id:"T_pushm",c:"Push",n:"Push mastery",sh:"shield",ic:()=>STAR,ids:["pike10","dia15","arch5","pp10","hspu1","hspu5","oap3"]},
+{id:"T_ptree",c:"Push",n:"Push-up tree",sh:"shield",ic:()=>SYM.tree,ids:["pt1","pt2","dia15","pt4","arch5","pp10","oap3","oap1"]},
+{id:"T_hspu",c:"Push",n:"Handstand push-ups",sh:"shield",ic:()=>SYM.hs,ids:["pike10","hspu1","hspu5"]},
 {id:"T_pl",c:"Pull",n:"Pull-ups",sh:"pill",ic:()=>GIC.Pull,ids:["pl1","pl5","pl10","pl15","pl20"]},
 {id:"T_pullm",c:"Pull",n:"Pull mastery",sh:"pill",ic:()=>STAR,ids:["row20","chin10","lsp5","ap3","mu1","mu5"]},
 {id:"T_legs",c:"Legs",n:"Squats & pistols",sh:"oct",ic:()=>SYM.squat,ids:["sq50","bss15","pis1","pis5","pis10"]},
@@ -543,12 +553,41 @@ const TRACKS=[
 const TRK=Object.fromEntries(TRACKS.map(t=>[t.id,t])),TRK_OF={};TRACKS.forEach(t=>t.ids.forEach(id=>TRK_OF[id]=t));
 // any badge not listed above still gets a track of its own, so nothing can go missing
 BADGES.forEach(b=>{if(!TRK_OF[b.id]){const t={id:"T_"+b.id,c:b.c,n:b.n,sh:"hex",ic:()=>CATS()[b.c],ids:[b.id]};TRACKS.push(t);TRK[t.id]=t;TRK_OF[b.id]=t}});
-const SECTIONS=["Consistency","Workouts","Push","Pull","Legs","Core","Skills","Body","Heart"],secOf=t=>t.sec||t.c;
+const SECTIONS=["Consistency","Workouts","Exercises","Skills","Body","Heart"],secOf=t=>t.sec||(["Push","Pull","Legs","Core"].includes(t.c)?"Exercises":t.c);
+// ===== trophies: one per section; it fills up with every badge level earned there and changes material as it fills =====
+const TMAT=[{n:"Locked",c:["#4a4766","#2c2a40"]},{n:"Bronze",c:TIER.b.c},{n:"Silver",c:TIER.s.c},{n:"Gold",c:TIER.g.c},{n:"Platinum",c:TIER.p.c},{n:"Legendary",c:TIER.l.c}];
+const TFR=[0,0,.25,.5,.75,1];
+function trophyState(sec){const ts=TRACKS.filter(t=>secOf(t)===sec),tot=ts.reduce((a,t)=>a+t.ids.length,0),got=ts.reduce((a,t)=>a+t.ids.filter(i=>(S.ach||{})[i]).length,0),f=tot?got/tot:0;
+const m=!got?0:f>=1?5:f>=.75?4:f>=.5?3:f>=.25?2:1,nextAt=m<5?Math.max(1,Math.ceil(TFR[m+1]*tot)):null;return{ts,tot,got,f,m,nextAt}}
+const STAR5=(cx,cy,R,r)=>{let d="";for(let i=0;i<10;i++){const a=Math.PI*i/5-Math.PI/2,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(1)+" "+(cy+q*Math.sin(a)).toFixed(1)}return d+"Z"};
+const TTOP={
+Consistency:{top:"M36 42h28l-8 36H44z M50 3c6 10 16 16 16 27a16 16 0 0 1-32 0c0-8 5-12 8-18 1 6 4 9 7 10-1-8 0-13 1-19z",deco:'<path d="M41 52h18" stroke="#000" stroke-opacity=".18" stroke-width="3"/>'},
+Workouts:{top:"M28 10h44v18c0 18-10 30-22 30S28 46 28 28z M46 56h8v22h-8z",deco:'<path d="M28 15H17c0 15 7 21 13 23M72 15h11c0 15-7 21-13 23" fill="none" stroke="url(#G)" stroke-width="5" stroke-linecap="round"/>'},
+Exercises:{top:"M8 12h15v44H8z M77 12h15v44H77z M24 19h9v30h-9z M67 19h9v30h-9z M33 29h34v10H33z M44 39h12v39H44z",deco:""},
+Skills:{top:STAR5(50,32,30,13)+" M46 54h8v24h-8z",deco:""},
+Body:{top:"M50 5c10 17 25 29 25 45a25 25 0 0 1-50 0c0-16 15-28 25-45z M46 74h8v4h-8z",deco:""},
+Heart:{top:"M50 70C30 56 17 45 17 30 17 19 25 11 35 11c6 0 12 3 15 9 3-6 9-9 15-9 10 0 18 8 18 19 0 15-13 26-33 40z M46 68h8v10h-8z",deco:""}};
+let TRID=0;
+function trophy(sec,q,size=64){const T=TTOP[sec]||TTOP.Workouts,id="tr"+(TRID++),M=TMAT[q.m],fy=(80-76*q.f).toFixed(1),on=q.got>0;
+return `<svg class="trophy${on?"":" locked"}" width="${size}" height="${Math.round(size*1.2)}" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${M.c[0]}"/><stop offset="1" stop-color="${M.c[1]}"/></linearGradient><clipPath id="${id}f"><rect x="0" y="${fy}" width="100" height="${(120-fy).toFixed(1)}"/></clipPath></defs>
+${q.m===5?`<g stroke="${M.c[0]}" stroke-width="2" stroke-linecap="round" opacity=".8">${[[50,0,50,-6],[10,20,4,16],[90,20,96,16],[14,56,8,58],[86,56,92,58]].map(l=>`<path d="M${l[0]} ${l[1]+4}L${l[2]} ${l[3]+4}"/>`).join("")}</g>`:""}
+<path d="${T.top}" fill="#ffffff12" stroke="#ffffff2e" stroke-width="1.5"/>
+<g clip-path="url(#${id}f)">${T.deco.replace(/url\(#G\)/g,`url(#${id})`)}<path d="${T.top}" fill="url(#${id})"/><ellipse cx="38" cy="26" rx="10" ry="18" fill="#fff" fill-opacity=".2" transform="rotate(-20 38 26)"/></g>
+<path d="M38 78h24l3 8H35z" fill="${on?`url(#${id})`:"#ffffff1f"}"/><rect x="24" y="86" width="52" height="24" rx="4" fill="${on?`url(#${id})`:"#ffffff1a"}"/><rect x="31" y="92" width="38" height="12" rx="2" fill="#000" fill-opacity=".22"/>
+<text x="50" y="101.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" fill-opacity="${on?.95:.5}" font-family="Space Grotesk,sans-serif">${q.got}/${q.tot}</text></svg>`}
+function trophySheet(sec){const q=trophyState(sec),nx=q.m<5?TMAT[q.m+1].n:null;
+return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${sec} trophy">${trophy(sec,q,110)}<div class="tierpill" style="background:${q.got?TMAT[q.m].c[0]+"33":"#ffffff14"};color:${q.got?TMAT[q.m].c[0]:"var(--mut)"}">${TMAT[q.m].n} · ${q.got} of ${q.tot} levels</div><h2>${sec} trophy</h2>
+<p class="small" style="margin:0">${nx?`${q.nextAt-q.got} more level${q.nextAt-q.got===1?"":"s"} to turn it <b style="color:var(--ink)">${nx}</b>. Every badge level you earn here fills it up.`:"Fully filled: every level in this section unlocked. Legendary."}</p>
+<div class="bar" style="margin:10px 0 0"><i style="width:${Math.round(q.f*100)}%"></i></div>
+<div class="ladder">${q.ts.map(t=>{const x=trackState(t),b=x.top||x.next||BID[t.ids[0]];return `<button class="lrow${x.top?" got":""}" data-bd="${t.id}">${medal(b,!!x.top,36)}<span><b>${esc(t.n)}</b><span class="small">${x.top?`${TIER[x.top.t].n} · level ${x.got} of ${x.of}`:"Not unlocked yet"}</span></span><span class="r">›</span></button>`}).join("")}</div>
+<button class="go" data-bclose="1" style="margin-top:14px">Close</button></div>`}
+function openTrophy(sec){bopen=null;app.querySelectorAll(".sheetbg,.sheet").forEach(x=>x.remove());app.insertAdjacentHTML("beforeend",trophySheet(sec))}
+
 function trackState(t){const got=t.ids.filter(id=>(S.ach||{})[id]),top=got.length?BID[t.ids.filter(id=>(S.ach||{})[id]).pop()]:null,next=t.ids.map(id=>BID[id]).find(b=>b&&!(S.ach||{})[b.id])||null;
 return{got:got.length,of:t.ids.length,top,next,ns:next?bState(next):null}}
 
 function bState(b){let v=b.f();if(v==null)return{v:null,met:false,p:0};const met=b.lo?v<=b.g:v>=b.g;const p=b.lo?(met?1:Math.max(0,Math.min(.97,(b.base-v)/(b.base-b.g)))):Math.min(1,v/b.g);return{v,met,p}}
-function checkAch(){const nw=[];S.ach=S.ach||{};for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{})}return nw}
+function checkAch(){const nw=[];S.ach=S.ach||{};const m0=SECTIONS.map(x=>trophyState(x).m);for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{});const up=SECTIONS.filter((x,i)=>trophyState(x).m>m0[i]);if(up.length)setTimeout(()=>toast(`🏆 ${up.map(x=>`${x} trophy is now ${TMAT[trophyState(x).m].n}`).join(" · ")}`),1900)}return nw}
 const xp=()=>Object.keys(S.ach||{}).reduce((a,id)=>a+(BID[id]?TIER[BID[id].t].xp:0),0);
 function lvl(){const x=xp();let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{x,name:LEVELS[i][1],i,next:nx?nx[1]:null,p:nx?(x-LEVELS[i][0])/(nx[0]-LEVELS[i][0]):1,need:nx?nx[0]-x:0}}
 let MID=0;
@@ -566,10 +605,11 @@ const list=st.filter(x=>bcat==="All"||x.b.c===bcat);
 app.innerHTML=`<div class="hd"><div><h1>Badges</h1><div class="small">${earned} of ${BADGES.length} levels unlocked across ${TRACKS.length} badges</div></div></div>
 <div class="lvcard"><div class="lvtop"><div><div class="small" style="color:#ffffffb3">Athlete level</div><div class="lvname">${L.name}</div></div><div class="lvxp"><span class="num" data-count="${L.x}">${L.x}</span><span class="small" style="color:#ffffffb3">XP</span></div></div>
 <div class="bar lvbar"><i style="width:${Math.round(L.p*100)}%"></i></div><div class="small" style="color:#ffffffb3;margin-top:6px">${L.next?`${L.need} XP to ${L.next}`:"Highest level reached"} · Bronze 10 · Silver 25 · Gold 50 · Platinum 100 · Legendary 250 XP</div></div>
+<div class="sec">Trophy cabinet</div><div class="tgrid">${SECTIONS.map(sc=>{const q=trophyState(sc);return `<button class="tcell${q.got?" got":""}" data-trophy="${sc}">${trophy(sc,q,66)}<b>${sc}</b><span class="small">${TMAT[q.m].n}</span></button>`}).join("")}</div>
 ${next.length?`<div class="sec">Up next</div><div class="list">${next.map(({b,s})=>`<button class="it" data-bd="${b.id}"><span class="mwrap">${medal(b,false,40)}</span><span><b>${b.n}</b><span class="small">${progTxt(b,s)}</span><span class="bar" style="margin-top:6px"><i style="width:${Math.round(s.p*100)}%"></i></span></span><span class="r">${TIER[b.t].n}</span></button>`).join("")}</div>`:""}
 <div class="seg sm cats">${["All",...SECTIONS].map(c=>`<button data-bcat="${c}" aria-pressed="${c===bcat}">${c}</button>`).join("")}</div>
 ${SECTIONS.filter(sc=>bcat==="All"||bcat===sc).map(sc=>{const ts=TRACKS.filter(t=>secOf(t)===sc);if(!ts.length)return"";const g=ts.reduce((a,t)=>a+trackState(t).got,0),o=ts.reduce((a,t)=>a+t.ids.length,0);
-return `<div class="sec bsec">${sc}<span class="small">${g}/${o} levels</span></div><div class="bgrid">${ts.map(t=>{const q=trackState(t),b=q.top||q.next||BID[t.ids[0]];return `<button class="bcell${q.top?" got":""}" data-bd="${t.id}">${medal(b,!!q.top,62)}<b>${t.n}</b><span class="small">${q.top?`${TIER[q.top.t].n} · ${q.got}/${q.of}`:`${Math.round((q.ns?q.ns.p:0)*100)}% to ${TIER[b.t].n}`}</span>${q.got?`<span class="pips">${t.ids.map(i=>`<i${(S.ach||{})[i]?` style="background:${TIER[BID[i].t].c[0]}"`:""}></i>`).join("")}</span>`:""}</button>`}).join("")}</div>`}).join("")}
+return `<div class="sec bsec"><button class="bsech" data-trophy="${sc}">${trophy(sc,trophyState(sc),22)}<span>${sc}</span></button><span class="small">${g}/${o} levels</span></div><div class="bgrid">${ts.map(t=>{const q=trackState(t),b=q.top||q.next||BID[t.ids[0]];return `<button class="bcell${q.top?" got":""}" data-bd="${t.id}">${medal(b,!!q.top,62)}<b>${t.n}</b><span class="small">${q.top?`${TIER[q.top.t].n} · ${q.got}/${q.of}`:`${Math.round((q.ns?q.ns.p:0)*100)}% to ${TIER[b.t].n}`}</span>${q.got?`<span class="pips">${t.ids.map(i=>`<i${(S.ach||{})[i]?` style="background:${TIER[BID[i].t].c[0]}"`:""}></i>`).join("")}</span>`:""}</button>`}).join("")}</div>`}).join("")}
 ${bopen?trackSheet(bopen):""}`}
 function trackSheet(id){const t=TRK[id]||TRK_OF[id];if(!t)return"";const q=trackState(t),b=q.top||q.next||BID[t.ids[0]],foc=BID[id]?id:null;
 return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${esc(t.n)}">${medal(b,!!q.top,116)}<div class="tierpill t-${b.t}">${q.top?`${TIER[q.top.t].n} · level ${q.got} of ${q.of}`:`Not unlocked yet · ${q.of} levels`}</div><h2>${esc(t.n)}</h2>
@@ -623,7 +663,7 @@ function last(name,j){for(let i=S.sessions.length-1;i>=0;i--){const x=S.sessions
 
 // ===== progression ladders: upgrade / downgrade one exercise at a time =====
 const LAD=[
-["Knee push-ups","Push-ups","Diamond push-ups","Decline push-ups","Archer push-ups","Pseudo planche push-ups","One-arm push-up negatives"],
+["Knee push-ups","Push-ups","Diamond push-ups","Decline push-ups","Archer push-ups","Pseudo planche push-ups","One-arm push-up negatives","One-arm push-ups"],
 ["Bench dips","Parallel bar dips","Weighted dips","Ring dips"],
 ["Pike push-ups","Elevated pike push-ups","Wall handstand push-up negatives","Wall handstand push-ups","Deficit wall handstand push-ups"],
 ["Arm plank","Hollow body hold","Tuck L-sit","L-sit"],
@@ -1304,6 +1344,7 @@ function vidsHTML(){return`<div class="sec" id="vidcard">Follow-along videos</di
 <label class="small" for="cdurl" style="display:block;margin-top:8px">Cool-down stretch video</label><input id="cdurl" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(cdURL())}" placeholder="Paste a YouTube link (optional)">
 <button class="go" id="vidsave" style="margin-top:10px;min-height:46px">Save videos</button></div>`}
 function hClick(b,id){
+if(b.dataset.trophy){openTrophy(b.dataset.trophy);return true}
 if(id==="ytdone"){ytDone();return true}
 if(id==="cddone"){const x=S.sessions.find(q=>q.id===exd);if(x){x.cool=1;saveL();putSes(x);quiet(render);const ta=$("#sumtxt");if(ta)ta.value=summary(x);toast("Cool-down logged ✓")}return true}
 if(id==="vidsave"){const w=($("#wuurl").value||"").trim(),c=($("#cdurl").value||"").trim();
