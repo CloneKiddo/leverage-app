@@ -52,6 +52,7 @@ nav[hidden]{display:none}
 <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
 <button data-v="lib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M12 10l-5 3M12 10l5 3M12 15l-4 6M12 15l4 6"/></svg>Exercises</button>
 <button data-v="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+<button data-v="health"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.7 12 20 12 20z"/><path d="M7.5 12.5h2l1.2-2 1.6 4 1.2-2h3"/></svg>Health</button>
 <button data-v="badges"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/></svg>Badges</button>
 <button data-v="plan"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7M17 15l3 3-5 0"/></svg>Plan</button>
 </nav>
@@ -258,6 +259,16 @@ button,.watch,summary{transition:transform .12s var(--ease)}
 .chev{transition:transform .2s var(--ease)}
 
 .sheet{will-change:transform}
+
+/* Health page */
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:16px 10px}
+.dial{position:relative;text-align:center}.dial svg{width:100%;max-width:110px;aspect-ratio:1;display:block;margin:0 auto}
+.dial .dv{position:absolute;left:0;right:0;top:0;aspect-ratio:1;max-width:110px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:1px}
+.dial .dv b{font-size:28px}.dial .dv span{font-size:13px;color:var(--mut);margin-top:6px}.dial .dl{font-size:13px;font-weight:600;margin-top:6px}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.htile{margin:0;padding:14px}.htile .num{font-size:30px;margin:4px 0 2px}.htile .u{font-size:15px;color:var(--mut);font-family:"Space Grotesk",sans-serif;font-weight:500;margin-left:3px;letter-spacing:0}
+.rbars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}.rbars i{display:block;border-radius:3px 3px 1px 1px;min-width:2px;flex:1 1 0}
+.sec .seg.sm button{min-height:32px;font-size:12px;padding:0 10px}
+input[type=checkbox]{accent-color:var(--red)}
 </style>
 
 <script>
@@ -348,7 +359,7 @@ return `<a class="watch${st?" s":""}" href="${esc(u)}" target="_blank" rel="noop
 const TIER={b:{n:"Bronze",xp:10,c:["#f0b48a","#a85a2a"]},s:{n:"Silver",xp:25,c:["#f4f6f9","#9aa3ae"]},g:{n:"Gold",xp:50,c:["#ffe68a","#d19410"]},p:{n:"Platinum",xp:100,c:["#c9f6ff","#2f9fc4"]},l:{n:"Legendary",xp:250,c:["#ff9a3d","#c21f7a"]}};
 const LEVELS=[[0,"Rookie"],[100,"Novice"],[300,"Intermediate"],[700,"Advanced"],[1500,"Elite"],[3000,"Legend"]];
 const STAR='<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/>',BODY='<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0l-2.3 2.6"/>',VOL='<path d="M5 20V11M12 20V4M19 20v-7"/>';
-const CATS=()=>({Consistency:IC.flame,Volume:VOL,Push:GIC.Push,Pull:GIC.Pull,Legs:GIC.Legs,Core:GIC.Core,Skills:STAR,Body:BODY});
+const CATS=()=>({Consistency:IC.flame,Volume:VOL,Push:GIC.Push,Pull:GIC.Pull,Legs:GIC.Legs,Core:GIC.Core,Skills:STAR,Body:BODY,Heart:IC.heart});
 // best single set across workouts, tests and skill practice, matched by exercise name
 function bestBy(re,type){let b=0;for(const s of S.sessions){for(const n in (s.sets||{})){const t=(s.types||{})[n]||(/hold|hang|plank|sit$|lever|handstand$/i.test(n)?"t":"r");if(t===type&&re.test(n.toLowerCase()))for(const x of s.sets[n])if(x>b)b=x}
 for(const id in (s.skills||{})){const n=((s.skn||{})[id]||"").toLowerCase(),u=SK[id]?SK[id].u:"r";if(u===type&&re.test(n))for(const x of s.skills[id])if(x>b)b=x}}return b}
@@ -360,7 +371,7 @@ function goalWeeks(){const g=S.plan.sched.filter(x=>x!=="rest").length,m={};S.se
 const lowBF=()=>{const a=bodySeries("bf");return a.length?Math.min(...a.map(x=>x.v)):null};
 const bodyCount=()=>bodySeries("w").length+bodySeries("bf").length;
 // [id, category, tier, name, description, value(), target, unit, lowerIsBetter]
-const B=(id,c,t,n,d,f,g,u="",lo=false)=>({id,c,t,n,d,f,g,u,lo});
+const B=(id,c,t,n,d,f,g,u="",lo=false,base=30)=>({id,c,t,n,d,f,g,u,lo,base});
 const r=re=>()=>bestBy(re,"r"),h=re=>()=>bestBy(re,"t");
 const BADGES=[
 B("first","Consistency","b","First rep","Finish your first workout",nWorkouts,1),
@@ -438,9 +449,22 @@ B("body1","Body","b","Know your numbers","Log your first weight or body fat meas
 B("bf20","Body","b","Under 20%","Reach a body fat percentage of 20% or lower",lowBF,20,"%",true),
 B("bf17","Body","s","Under 17%","Reach a body fat percentage of 17% or lower",lowBF,17,"%",true),
 B("bf15","Body","g","Lean 15","Reach a body fat percentage of 15% or lower",lowBF,15,"%",true),
-B("bf12","Body","p","Shredded 12","Reach a body fat percentage of 12% or lower",lowBF,12,"%",true)];
+B("bf12","Body","p","Shredded 12","Reach a body fat percentage of 12% or lower",lowBF,12,"%",true),
+B("hrv100","Heart","b","HRV 100","Wake up with an HRV of 100 ms or higher (WHOOP)",()=>maxHRV(),100,"ms"),
+B("hrv120","Heart","s","HRV 120","Wake up with an HRV of 120 ms or higher (WHOOP)",()=>maxHRV(),120,"ms"),
+B("hrv140","Heart","g","HRV 140","Wake up with an HRV of 140 ms or higher (WHOOP)",()=>maxHRV(),140,"ms"),
+B("hrv160","Heart","p","HRV 160","Wake up with an HRV of 160 ms or higher (WHOOP)",()=>maxHRV(),160,"ms"),
+B("hrv180","Heart","l","HRV 180","Wake up with an HRV of 180 ms or higher (WHOOP)",()=>maxHRV(),180,"ms"),
+B("rhr54","Heart","b","Resting 54","Reach a resting heart rate of 54 bpm or lower (WHOOP)",()=>minRHR(),54,"bpm",true,70),
+B("rhr52","Heart","b","Resting 52","Reach a resting heart rate of 52 bpm or lower (WHOOP)",()=>minRHR(),52,"bpm",true,70),
+B("rhr50","Heart","s","Resting 50","Reach a resting heart rate of 50 bpm or lower (WHOOP)",()=>minRHR(),50,"bpm",true,70),
+B("rhr48","Heart","s","Resting 48","Reach a resting heart rate of 48 bpm or lower (WHOOP)",()=>minRHR(),48,"bpm",true,70),
+B("rhr46","Heart","g","Resting 46","Reach a resting heart rate of 46 bpm or lower (WHOOP)",()=>minRHR(),46,"bpm",true,70),
+B("rhr44","Heart","g","Athlete heart 44","Reach a resting heart rate of 44 bpm or lower (WHOOP)",()=>minRHR(),44,"bpm",true,70),
+B("rhr42","Heart","p","Resting 42","Reach a resting heart rate of 42 bpm or lower (WHOOP)",()=>minRHR(),42,"bpm",true,70),
+B("rhr40","Heart","l","Engine 40","Reach a resting heart rate of 40 bpm or lower (WHOOP)",()=>minRHR(),40,"bpm",true,70)];
 const BID=Object.fromEntries(BADGES.map(b=>[b.id,b]));
-function bState(b){let v=b.f();if(v==null)return{v:null,met:false,p:0};const met=b.lo?v<=b.g:v>=b.g;const p=b.lo?(met?1:Math.max(0,Math.min(.97,(30-v)/(30-b.g)))):Math.min(1,v/b.g);return{v,met,p}}
+function bState(b){let v=b.f();if(v==null)return{v:null,met:false,p:0};const met=b.lo?v<=b.g:v>=b.g;const p=b.lo?(met?1:Math.max(0,Math.min(.97,(b.base-v)/(b.base-b.g)))):Math.min(1,v/b.g);return{v,met,p}}
 function checkAch(){const nw=[];S.ach=S.ach||{};for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{})}return nw}
 const xp=()=>Object.keys(S.ach||{}).reduce((a,id)=>a+(BID[id]?TIER[BID[id].t].xp:0),0);
 function lvl(){const x=xp();let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{x,name:LEVELS[i][1],i,next:nx?nx[1]:null,p:nx?(x-LEVELS[i][0])/(nx[0]-LEVELS[i][0]):1,need:nx?nx[0]-x:0}}
@@ -450,8 +474,8 @@ return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}
 <path d="M50 4 90 27v46L50 96 10 73V27z" fill="url(#${id})"/><path d="M50 13 82 31.5v37L50 87 18 68.5v-37z" fill="#000" fill-opacity=".16"/><path d="M50 4 90 27 50 13 10 27z" fill="#fff" fill-opacity=".28"/>
 <g transform="translate(26 26) scale(2)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${CATS()[b.c]}</g>
 ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill="#6b6f76"/><path d="M8.5 13h9v7h-9zM10.5 13v-2.5a2.5 2.5 0 0 1 5 0V13" fill="none" stroke="#fff" stroke-width="2"/></g>`}${b.t==="l"&&earned?`<circle cx="50" cy="50" r="46" fill="none" stroke="url(#${id})" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`:""}</svg>`}
-const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":"");
-function progTxt(b,s){if(b.lo)return s.v==null?"No body fat data yet":`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}%`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
+const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
+function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
 let bcat="All",bopen=null;
 function badgesView(){const L=lvl(),earned=Object.keys(S.ach||{}).filter(id=>BID[id]).length,st=BADGES.map(b=>({b,s:bState(b),e:!!(S.ach||{})[b.id]}));
 const next=st.filter(x=>!x.e&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
@@ -538,7 +562,7 @@ ${L?`<ol class="lad">${L.l.map((x,i)=>`<li class="${i<L.i?"past":i===L.i?"cur":"
 function readyEx(s){const d=S.plan.days[s.k];if(!d)return[];return d.ex.filter(e=>{const v=s.sets[e[0]],tg=targets(e[2]);return !e[4]&&v&&tg.every(g=>g!=="max")&&v.length>=tg.length&&tg.every((g,j)=>v[j]>=g)}).map(e=>e[0])}
 
 // ===== TODAY =====
-const IC={clock:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',flame:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5.8 1.2 1.6 1.8 2.5 2C12 7 11.5 5 12 3z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',up:'<path d="M4 17l6-6 4 4 6-7M20 8v5M20 8h-5"/>',bar:'<path d="M5 20V10M12 20V4M19 20v-7"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'};
+const IC={bolt:'<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',heart:'<path d="M12 20s-7-4.3-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.7 12 20 12 20z"/><path d="M7.5 12.5h2l1.2-2 1.6 4 1.2-2h3"/>',clock:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',flame:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5.8 1.2 1.6 1.8 2.5 2C12 7 11.5 5 12 3z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',up:'<path d="M4 17l6-6 4 4 6-7M20 8v5M20 8h-5"/>',bar:'<path d="M5 20V10M12 20V4M19 20v-7"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'};
 const ico=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const MUS={pushup:["Chest","Triceps","Shoulders"],kneepush:["Chest","Triceps"],plank:["Core"],hang:["Grip","Back"],pullup:["Back","Biceps"],row:["Back","Biceps"],kneeraise:["Core","Hip flexors"],squat:["Quads","Glutes"],jumpsquat:["Quads","Power"],lunge:["Quads","Glutes"],wallsit:["Quads"],deepsquat:["Hips"],bridge:["Glutes","Hamstrings"],calf:["Calves"]};
 const GRP={pushup:"Push",kneepush:"Push",pullup:"Pull",row:"Pull",hang:"Pull",squat:"Legs",jumpsquat:"Legs",lunge:"Legs",wallsit:"Legs",bridge:"Legs",calf:"Legs",plank:"Core",kneeraise:"Core"};
@@ -551,17 +575,17 @@ return `<button class="card nextb" data-bd="${c.b.id}">${medal(c.b,false,44)}<sp
 function home(){const ti=todayIdx(),di=pick==null?ti:pick,k=S.plan.sched[di],d=S.plan.days[k],st=streaks(),w=week(),wdays=workDays();
 const mon=new Date(w.mon);const strip=S.plan.sched.map((x,i)=>{const dd=new Date(+mon+i*864e5);const done=wdays.has(dkey(dd));
 return `<button class="${done?"dn ":""}${x==="rest"?"rs ":""}${i===ti?"td ":""}${i===di?"sel":""}" data-pick="${i}">${DN[i]}<b>${esc(S.plan.days[x].name.split(" ")[0])}</b><i></i></button>`}).join("");
-const C=cyc(),X=xtra(di),testDay=C.deload&&!testDone()&&k!=="rest",mode=testDay?"test":C.deload&&k!=="rest"?"deload":"normal",steps=buildSteps(k,mode,di),hr=new Date().getHours(),greet=hr<6?"Late session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+const TR=(whToday()||{}).rec??null,C=cyc(),X=xtra(di),testDay=C.deload&&!testDone()&&k!=="rest",mode=testDay?"test":C.deload&&k!=="rest"?"deload":"normal",steps=buildSteps(k,mode,di),hr=new Date().getHours(),greet=hr<6?"Late session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
 const wsets=DN.map((x,i)=>S.sessions.filter(s=>dkey(s.start)===dkey(+mon+i*864e5)).reduce((a,s)=>a+Object.values(s.sets).flat().length,0)),wtot=wsets.reduce((a,b)=>a+b,0);
 const ring=(v,max)=>{const p=Math.min(1,v/max);return `<svg viewBox="0 0 36 36" class="mring"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#c8ff3e" stroke-width="4" stroke-linecap="round" stroke-opacity="${p>0?1:0}" stroke-dasharray="${(94.2*p).toFixed(1)} 94.2" transform="rotate(-90 18 18)"/></svg>`};
 let h=`<div class="hd"><div><div class="small">${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1>${greet}</h1></div><span class="chip fl">${ico("flame",16)} ${st.cur}</span></div>
 <div class="hero${k==="rest"?" calm":""}"><div class="glow"></div>
 <span class="tag">${di===ti?"Today":DN[di]} · Cycle ${C.n} · Week ${C.wk}/6 · ${C.deload?(testDay?"Test week":"Recovery week"):"Build"}</span><div class="day">${testDay?"Test day":esc(d.name)}</div>
 <div class="hchips"><span>${ico("clock",15)} ${estSteps(steps)} min</span><span>${ico("list",15)} ${testDay?TESTS.length+" tests + skills":d.ex.length?d.ex.length+" exercises":d.stretch.length+" stretches"}</span>${(X.sk||[]).length&&k!=="rest"&&!testDay?`<span>${ico("target",15)} ${(X.sk||[]).map(i=>SK[i]?SK[i].name:"").join(" + ")}</span>`:""}</div>
-<div class="mus">${(testDay?FOCUS.test:FOCUS[k]||[]).map(m=>`<span>${m}</span>`).join("")}</div>
+<div class="mus">${(testDay?FOCUS.test:FOCUS[k]||[]).map(m=>`<span>${m}</span>`).join("")}${di===ti&&TR!=null?`<span style="color:${ZC[zone(TR)]};border-color:${ZC[zone(TR)]}66">Recovery ${TR}%</span>`:""}</div>
 <button class="go${k==="rest"?" teal":""}" id="start" data-k="${k}" data-mode="${mode}" data-di="${di}">${R?"Continue "+esc(R.name||""):testDay?"Start test day":mode==="deload"?"Start recovery workout":d.ex.length?"Start workout":"Start stretching"} →</button>
 ${R?"":`<div class="qrow">${testDay?`<button data-k="${k}" data-mode="deload" data-di="${di}">Recovery workout instead</button>`:d.ex.length&&k!=="full"?`<button data-k="${k}" data-mode="quick" data-di="${di}">⚡ 20-min version</button>`:""}${k!=="full"?`<button data-k="full" data-mode="normal" data-di="${di}">Quick full body</button>`:""}</div>`}</div>
-${C.deload?`<div class="card tip"><span class="tic">${ico("target",20)}</span><div><b>${testDay?"Week 6: test week":"Week 6: recovery week"}</b><p>${testDay?"Start with your test day: one max set per exercise and a max attempt on each skill. After that, the rest of this week has half the sets so your body recovers before the next cycle.":"Half the sets and no finishers this week. Your body gets stronger while it recovers. Next week a new cycle starts."}</p></div></div>`:""}
+${di===ti&&k!=="rest"&&TR!=null&&!R?readiness(TR,zone(TR)==="r"&&!testDay?`<div class="row" style="margin-top:10px"><button data-k="${k}" data-mode="deload" data-di="${di}" style="min-height:44px">Recovery version</button><button data-k="${k}" data-mode="quick" data-di="${di}" style="min-height:44px">20-min version</button></div>`:""):""}${remPromptHTML()}${C.deload?`<div class="card tip"><span class="tic">${ico("target",20)}</span><div><b>${testDay?"Week 6: test week":"Week 6: recovery week"}</b><p>${testDay?"Start with your test day: one max set per exercise and a max attempt on each skill. After that, the rest of this week has half the sets so your body recovers before the next cycle.":"Half the sets and no finishers this week. Your body gets stronger while it recovers. Next week a new cycle starts."}</p></div></div>`:""}
 <div class="strip">${strip}</div>
 <div class="tiles"><div class="card tile">${ring(w.done,w.goal)}<div><div class="num"><span data-count="${w.done}">${w.done}</span>/${w.goal}</div><div class="lab">Week goal</div></div></div>
 <div class="card tile"><span class="tic fl">${ico("flame",20)}</span><div><div class="num" data-count="${st.cur}">${st.cur}</div><div class="lab">Streak · best ${st.best}</div></div></div>
@@ -800,7 +824,7 @@ ${ek==="rest"?"":`<details class="blk" data-o="ex"${op("ex")}><summary><span cla
 <button class="ghost" style="width:100%;color:var(--mut)" id="reset">Reset ${esc(d.name.split(" ")[0])} to default</button>
 <details class="blk" data-o="set"${op("set")}><summary><span class="bn">${ico("list",15)}</span><span class="bt"><b>Settings & sync</b><span class="small">${IN_CLAUDE?"Synced with your Claude account":FB.user?"✓ Synced to Supabase":sbCfg()?"Cloud: not signed in":"Cloud sync not set up"} · sound ${S.set.sound?"on":"off"}</span></span><span class="chev">›</span></summary>
 <div class="list"><div class="it" style="grid-template-columns:minmax(0,1fr) auto"><label class="chk" for="snd">Sound at end of timers</label><input type="checkbox" id="snd" style="width:22px;min-height:22px"${S.set.sound?" checked":""}></div>
-<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><label class="chk" for="vib">Vibrate</label><input type="checkbox" id="vib" style="width:22px;min-height:22px"${S.set.vib?" checked":""}></div></div><div style="padding:0 12px 12px">${healthHTML()}${cloudHTML()}</div></details>`}
+<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><label class="chk" for="vib">Vibrate</label><input type="checkbox" id="vib" style="width:22px;min-height:22px"${S.set.vib?" checked":""}></div></div><div style="padding:0 12px 12px">${notifHTML()}${whoopHTML()}${healthHTML()}${cloudHTML()}</div></details>`}
 
 
 // ===== PROGRESS =====
@@ -814,7 +838,7 @@ const c=dn.has(k)?"dn":stOnly.has(k)?"st":sch&&d<today&&ss.length&&d>=new Date(M
 cal+=`<span class="${c}${+d===+today?" td":""}">${i}</span>`}
 const prs=[...allEx().keys()].map(n=>[n,best(n)]).filter(x=>x[1]!=null);
 const lastBw=S.bw.slice(-1)[0];
-app.innerHTML=`<div class="hd"><h1>Progress</h1></div>${yearHTML()}${insightsHTML()}
+app.innerHTML=`<div class="hd"><h1>Progress</h1></div><button class="card nextb" id="toreport"><span class="tic">${ico("list",20)}</span><span><span class="small">${dshort(mondayOf(Date.now()))} – today</span><b style="display:block">Weekly report</b></span><span class="chev">›</span></button>${yearHTML()}${insightsHTML()}
 <div class="kpis"><div class="card kpi"><div class="num flame" style="display:flex;align-items:center;gap:6px">${ico("flame",30)}${st.cur}</div><div class="lab">Current streak · best ${st.best}</div></div><div class="card kpi"><div class="num">${w.done}<span style="font-size:24px;color:var(--mut)">/${w.goal}</span></div><div class="lab">This week</div><div class="bar"><i style="width:${Math.min(100,w.done/w.goal*100)}%"></i></div></div>
 <div class="card kpi"><div class="num">${wk.length}</div><div class="lab">Workouts total</div></div><div class="card kpi"><div class="num">${Math.round(ss.reduce((a,s)=>a+(s.end-s.start),0)/3.6e6*10)/10}</div><div class="lab">Hours trained</div></div></div>
 ${(()=>{const wk8=[...Array(8)].map((_,i)=>{const s0=w.mon-(7-i)*7*864e5;return{t:s0,v:ss.filter(s=>s.start>=s0&&s.start<s0+7*864e5).reduce((a,s)=>a+Object.values(s.sets).flat().length,0)}}),mx=Math.max(10,...wk8.map(x=>x.v));
@@ -867,14 +891,14 @@ app.classList.remove("enter","step","quiet");void app.offsetWidth;app.classList.
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ===== render + routing =====
-function render(){const nv=$("#nav"),wasH=nv.hidden;nv.hidden=view==="run";const tab={home:"home",lib:"lib",exd:"lib",prog:"prog",ses:"prog",plan:"plan",badges:"badges",done:"home",skd:"lib"}[view];
+function render(){const nv=$("#nav"),wasH=nv.hidden;nv.hidden=view==="run";const tab={home:"home",lib:"lib",exd:"lib",prog:"prog",ses:"prog",plan:"plan",badges:"badges",done:"home",skd:"lib",health:"health",report:"prog"}[view];
 document.querySelectorAll("#nav button").forEach(b=>{if(b.dataset.v===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(!nv.hidden)navInd(wasH||!navReady);
-charts=[];({home,run:runView,done:doneView,lib:libView,exd:exdView,prog:progView,plan:planView,ses:sesView,skd:skdView,badges:badgesView})[view]();anim()}
+charts=[];({home,run:runView,done:doneView,lib:libView,exd:exdView,prog:progView,plan:planView,ses:sesView,skd:skdView,badges:badgesView,health:healthView,report:reportView})[view]();anim();pushNative();restSync()}
 
 // ===== timers (rest, stretch countdown, hold stopwatch) with pause =====
 let ac=null;
 function beep(n=2){try{if(S.set.vib){if(NATIVE)NATIVE.vibrate(n>1?450:200);else if(navigator.vibrate)navigator.vibrate(n>1?[200,100,200]:200)}}catch(e){}if(!S.set.sound||!ac)return;try{for(let k=0;k<n;k++){const o=k*.3,g=ac.createGain(),os=ac.createOscillator();os.frequency.value=880;os.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+o+.25);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+.25)}}catch(e){}}
-function tick(){if(!R||view!=="run"||R.paused)return;const tn=$("#tn"),arc=$("#arc");
+function tick(){restSync();if(!R||view!=="run"||R.paused)return;const tn=$("#tn"),arc=$("#arc");
 if(R.phase==="rest"){const left=Math.max(0,Math.ceil((R.end-Date.now())/1000));if(tn)tn.textContent=fmt(left);if(arc)arc.style.strokeDashoffset=100.5*(1-left/R.tot);
 if(left<=0){beep();R.phase="step";saveL();render()}}
 else if(R.cd){const left=Math.max(0,Math.ceil((R.cd.end-Date.now())/1000));if(tn)tn.textContent=fmt(left);if(arc)arc.style.strokeDashoffset=100.5*(1-left/R.cd.tot);
@@ -894,12 +918,13 @@ if(t.dataset.f){const[a,i,c]=t.dataset.f.split(","),arr=S.plan.days[ek][a==="s"?
 if((a==="s"&&c==="2")||(a==="x"&&c==="3"))v=Math.max(0,parseInt(v)||0);arr[+c]=v;savePlan()}
 else if(t.dataset.dn!=null){S.plan.days[ek].name=t.value||ek;savePlan()}
 else if(t.id==="note"){const s=S.sessions.find(x=>x.id===exd);if(s){s.note=t.value;saveL();clearTimeout(t._t);t._t=setTimeout(()=>{putSes(s);const st=$("#sumtxt");if(st)st.value=summary(s)},700)}}});
-app.addEventListener("change",e=>{const t=e.target;if(t.dataset.xf){const[i,f]=t.dataset.xf.split(",");snap("Changed finisher");const X=S.plan.xtra[+i]=S.plan.xtra[+i]||{sk:[]};if(f==="t"){X.fin=t.value?{t:t.value,m:(X.fin&&X.fin.m)||8,x:(X.fin&&X.fin.x)||"5 pull-ups · 10 push-ups · 15 squats"}:null}else if(X.fin){X.fin[f]=f==="m"?Math.max(1,parseInt(t.value)||8):t.value}savePlan();const y=scrollY;planView();scrollTo(0,y);return}if(t.id==="bkin"&&t.files[0]){importBackup(t.files[0]);return}if(t.dataset.sd){snap("Changed week");S.plan.sched[+t.dataset.sd]=t.value;savePlan()}
+app.addEventListener("change",e=>{const t=e.target;if(hChange(t))return;if(t.dataset.xf){const[i,f]=t.dataset.xf.split(",");snap("Changed finisher");const X=S.plan.xtra[+i]=S.plan.xtra[+i]||{sk:[]};if(f==="t"){X.fin=t.value?{t:t.value,m:(X.fin&&X.fin.m)||8,x:(X.fin&&X.fin.x)||"5 pull-ups · 10 push-ups · 15 squats"}:null}else if(X.fin){X.fin[f]=f==="m"?Math.max(1,parseInt(t.value)||8):t.value}savePlan();const y=scrollY;planView();scrollTo(0,y);return}if(t.id==="bkin"&&t.files[0]){importBackup(t.files[0]);return}if(t.dataset.sd){snap("Changed week");S.plan.sched[+t.dataset.sd]=t.value;savePlan()}
 else if(t.id==="snd"||t.id==="vib"){S.set[t.id==="snd"?"sound":"vib"]=t.checked?1:0;savePlan()}
 else if(t.dataset.f&&t.tagName==="SELECT"){const y=scrollY;planView();scrollTo(0,y)}});
 document.addEventListener("click",e=>{if(e.target.dataset&&e.target.dataset.bclose&&e.target.tagName!=="BUTTON"){closeSheet();return}const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.id;
 try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.state==="suspended"&&ac.resume()}catch(x){}
 const go=v=>{view=v;render();scrollTo(0,0)};
+if(hClick(b,id))return;
 if(b.dataset.v)go(b.dataset.v);
 else if(id==="undo")undo();
 else if(b.dataset.bcat){bcat=b.dataset.bcat;quiet(badgesView)}
@@ -954,12 +979,243 @@ else if(b.dataset.del){const[a,i]=b.dataset.del.split(",");const it=S.plan.days[
 else if(id==="reset"){if(b.dataset.sure){snap("Reset "+S.plan.days[ek].name);toastU("Day reset to default");S.plan.days[ek]=clone(DEF.days[ek]);savePlan();planView()}else{b.dataset.sure=1;b.textContent="Tap again to reset"}}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&R&&view==="run")wake()});
 
+
+// ===== WHOOP: direct connection through the Android app (tokens live natively, data cached here) =====
+let WH={days:{},wo:[],at:0,body:null};try{WH={...WH,...JSON.parse(localStorage.getItem("cali3_wh")||"{}")}}catch(e){}
+const saveWH=()=>{try{localStorage.setItem("cali3_wh",JSON.stringify(WH))}catch(e){}};
+const canWhoop=()=>!!(NATIVE&&typeof NATIVE.whoopStatus==="function");
+const whSt=()=>{if(!canWhoop())return{};try{return JSON.parse(NATIVE.whoopStatus())||{}}catch(e){return{}}};
+let whBusy=0,whManual=false;
+function whoopSync(manual){if(!canWhoop())return false;if(whBusy&&Date.now()-whBusy<90000)return false;const st=whSt();if(!st.connected)return false;
+whManual=!!manual;whBusy=Date.now();const since=WH.at?WH.at-4*864e5:Date.now()-200*864e5;NATIVE.whoopSync(since);return true}
+const r1=v=>v==null||isNaN(v)?null:Math.round(v*10)/10;
+function whMerge(m){const sl={},cycDay={};
+(m.sleep||[]).forEach(s=>{if(s&&!s.nap)sl[s.id]=s});
+(m.recovery||[]).forEach(r=>{if(!r||r.score_state!=="SCORED"||!r.score)return;const s=sl[r.sleep_id],t=s&&s.end?Date.parse(s.end):Date.parse(r.created_at);if(isNaN(t))return;
+const k=dkey(t),d=WH.days[k]=WH.days[k]||{},c=r.score,rn=x=>typeof x==="number"&&isFinite(x)?Math.round(x):null;d.rec=rn(c.recovery_score);d.hrv=rn(c.hrv_rmssd_milli);d.rhr=rn(c.resting_heart_rate);
+d.spo2=r1(c.spo2_percentage);d.skin=r1(c.skin_temp_celsius);d.calib=!!c.user_calibrating;if(r.cycle_id!=null)cycDay[r.cycle_id]=k});
+Object.values(sl).forEach(s=>{if(s.score_state!=="SCORED"||!s.score)return;const t=Date.parse(s.end);if(isNaN(t))return;const k=dkey(t),d=WH.days[k]=WH.days[k]||{},c=s.score,g=c.stage_summary||{};
+const asleep=(g.total_in_bed_time_milli||0)-(g.total_awake_time_milli||0);if(asleep>0)d.slp=r1(asleep/36e5);d.sp=c.sleep_performance_percentage!=null?Math.round(c.sleep_performance_percentage):d.sp;
+d.resp=r1(c.respiratory_rate)??d.resp;d.deep=r1((g.total_slow_wave_sleep_time_milli||0)/36e5);d.remh=r1((g.total_rem_sleep_time_milli||0)/36e5)});
+(m.cycle||[]).forEach(c=>{if(!c||c.score_state!=="SCORED"||!c.score)return;const t=Date.parse(c.start);if(isNaN(t))return;const k=cycDay[c.id]||dkey(t+12*36e5),d=WH.days[k]=WH.days[k]||{};
+d.strain=r1(c.score.strain);d.kj=Math.round(c.score.kilojoule||0)});
+const wo=new Map((WH.wo||[]).map(x=>[x.id,x]));(m.workout||[]).forEach(w=>{if(!w||!w.start)return;const c=w.score||{};
+wo.set(w.id,{id:w.id,s:Date.parse(w.start),e:Date.parse(w.end),sp:w.sport_name||"Activity",st:r1(c.strain),ahr:c.average_heart_rate?Math.round(c.average_heart_rate):null,mhr:c.max_heart_rate?Math.round(c.max_heart_rate):null})});
+WH.wo=[...wo.values()].filter(x=>!isNaN(x.s)).sort((a,b)=>a.s-b.s).slice(-400);
+if(m.body&&m.body.weight_kilogram)WH.body={w:r1(m.body.weight_kilogram),h:m.body.height_meter,mhr:m.body.max_heart_rate};
+const cut=Date.now()-420*864e5;for(const k in WH.days){const[y,mo,dd]=k.split("-").map(Number);if(+new Date(y,mo-1,dd)<cut)delete WH.days[k]}
+WH.at=m.at||Date.now()}
+window.onWhoop=msg=>{try{if(typeof msg==="string")msg=JSON.parse(msg)}catch(e){return}if(!msg)return;
+const re=()=>{if(["health","home","badges","plan","report","prog"].includes(view)&&!(view==="plan"&&document.activeElement&&document.activeElement.tagName==="INPUT")){quiet(render)}};
+if(msg.type==="connected"){toast("WHOOP connected ✓ Loading your data…");WH.at=0;whBusy=0;whoopSync(true);re()}
+else if(msg.type==="data"){whBusy=0;whMerge(msg);WH.err="";saveWH();const nw=checkAch();
+if(nw.length)toast("New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅");else if(whManual)toast("WHOOP up to date ✓");whManual=false;pushNative(true);re()}
+else if(msg.type==="error"){whBusy=0;WH.err=msg.msg||"WHOOP error";saveWH();if(whManual||msg.code==="auth"||msg.code==="reauth")toast(WH.err);whManual=false;re()}
+else if(msg.type==="disconnected"){toast("WHOOP disconnected");re()}};
+const whDay=k=>WH.days[k]||null;
+const whToday=()=>whDay(dkey(Date.now()));
+function whLatest(f){const ks=Object.keys(WH.days).map(k=>{const[y,m,d]=k.split("-").map(Number);return[k,+new Date(y,m-1,d,12)]}).sort((a,b)=>b[1]-a[1]);for(const[k,t]of ks){const v=WH.days[k][f];if(v!=null)return{k,t,v}}return null}
+function whSeries(f,days){const out=[],now=new Date();now.setHours(12,0,0,0);for(let i=days-1;i>=0;i--){const t=+now-i*864e5,d=WH.days[dkey(t)];if(d&&d[f]!=null)out.push({t,v:d[f]})}return out}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const zone=r=>r>=67?"g":r>=34?"y":"r",ZC={g:"#2fe37a",y:"#ffd23f",r:"#ff4d6d"},ZN={g:"green",y:"yellow",r:"red"};
+const maxHRV=()=>{let b=null;for(const k in WH.days){const v=WH.days[k].hrv;if(v!=null&&(b==null||v>b))b=v}return b};
+const minRHR=()=>{let b=null;for(const k in WH.days){const v=WH.days[k].rhr;if(v!=null&&v>25&&(b==null||v<b))b=v}return b};
+
+// ===== state snapshot for the Android app: reminders, weekly report, lock-screen timer, widget =====
+let natSig="",natT=null;
+function nativeState(){const days=[],now=new Date();now.setHours(12,0,0,0);const tdone=testDone();
+for(let i=0;i<14;i++){const t=+now+i*864e5,di=wd(t),k=S.plan.sched[di],d=S.plan.days[k]||{name:k,ex:[],stretch:[]},C=cyc(t),w=k!=="rest"&&d.ex.length>0;
+let n=d.name,sub="Rest";if(w){if(C.deload&&!tdone&&i===0){n="Test";sub="Test day · one max set per exercise"}else{const mode=C.deload?"deload":"normal";const st=buildSteps(k,mode,di);sub=`${d.ex.length} exercises · about ${estSteps(st)} min${C.deload?" · recovery week":""}`}}
+days.push({d:dkey(t),n,w,sub})}
+const done=[...workDays()].filter(k=>{const[y,m,d]=k.split("-").map(Number);return +new Date(y,m-1,d)>Date.now()-40*864e5});
+const td=whToday();
+return {v:1,days,wk:S.plan.sched.map(k=>({n:(S.plan.days[k]||{}).name||k,w:k!=="rest"&&((S.plan.days[k]||{}).ex||[]).length>0})),done,streak:streaks().cur,
+rec:td&&td.rec!=null?{d:dkey(Date.now()),v:td.rec}:null,rem:remSet()}}
+function pushNative(now){if(!NATIVE||typeof NATIVE.setAppState!=="function")return;clearTimeout(natT);natT=setTimeout(()=>{try{const j=JSON.stringify(nativeState());if(j!==natSig){natSig=j;NATIVE.setAppState(j)}}catch(e){}},now?0:600)}
+const remSet=()=>{S.set.rem=S.set.rem||{on:1,t1:"13:00",t2on:1,t2:"20:00",rep:1,lock:1};return S.set.rem};
+// lock-screen countdown during rests (and an alert when the rest is over while the phone is locked)
+let restSig="";
+function restSync(){if(!NATIVE||typeof NATIVE.restStart!=="function")return;const on=R&&view==="run"&&R.phase==="rest"&&!R.paused&&R.end>Date.now();
+const sig=on?R.end+"|"+R.i:"";if(sig===restSig)return;restSig=sig;
+try{if(on){const nx=R.steps[R.i]||{},nm=nx.t==="f"?"Finisher":nx.name||"Next set",set=nx.of>1?` · set ${(nx.j||0)+1} of ${nx.of}`:"";NATIVE.restStart(R.end,"Rest",`Next: ${nm}${set}`)}else NATIVE.restStop()}catch(e){}}
+window.onNotif=ok=>{if(ok){toast("Notifications on ✓");pushNative(true)}else toast("Notifications are off. You can allow them in Android settings.");if(view==="plan"||view==="home")quiet(render)};
+window.openView=v=>{if(R&&view==="run")return;if(["home","report","health","prog","badges","plan","lib"].includes(v)){view=v;pick=null;render();scrollTo(0,0)}};
+const notifOK=()=>{try{return NATIVE&&typeof NATIVE.notifStatus==="function"&&NATIVE.notifStatus()==="granted"}catch(e){return false}};
+
+// ===== HEALTH: a WHOOP-style overview of everything (WHOOP API + Health Connect + manual) =====
+let hRange=30;
+function dial(val,max,color,label,sub){const p=val==null?0:Math.max(0,Math.min(1,val/max)),C=2*Math.PI*42;
+return `<div class="dial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff1a" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
+<div class="dv"><b class="num">${val==null?"–":val}</b><span>${sub}</span></div><div class="dl">${label}</div></div>`}
+function tile(label,v,unit,a30,good,dec=0){const d=v!=null&&a30!=null?Math.round((v-a30)*Math.pow(10,dec))/Math.pow(10,dec):null;const better=d==null||d===0?null:(good==="up"?d>0:d<0);
+return `<div class="card htile"><div class="small">${label}</div><div class="num">${v==null?"–":v}<span class="u">${v==null?"":unit}</span></div><div class="small">${a30==null?"No 30-day average yet":`30-day avg ${Math.round(a30*Math.pow(10,dec))/Math.pow(10,dec)}`}${d==null||d===0?"":` · <span style="color:${better?"#2fe37a":"#ff7a7a"}">${d>0?"▲":"▼"} ${Math.abs(d)}</span>`}</div></div>`}
+function recBars(days){const pts=[],now=new Date();now.setHours(12,0,0,0);for(let i=days-1;i>=0;i--){const t=+now-i*864e5,d=WH.days[dkey(t)];pts.push({t,v:d&&d.rec!=null?d.rec:null})}
+if(!pts.some(p=>p.v!=null))return`<p class="small" style="margin:6px 0 0">No recovery data in this range yet.</p>`;
+const W=100/pts.length;return `<div class="rbars" role="img" aria-label="Recovery per day, last ${days} days">${pts.map(p=>`<i title="${dshort(p.t)}: ${p.v==null?"no data":p.v+"%"}" style="width:${W}%;height:${p.v==null?2:Math.max(4,p.v)}%;background:${p.v==null?"#ffffff1a":ZC[zone(p.v)]}"></i>`).join("")}</div>
+<div class="small" style="display:flex;justify-content:space-between;margin-top:4px"><span>${dshort(pts[0].t)}</span><span>today</span></div>`}
+function readiness(r,extra=""){if(r==null)return"";const z=zone(r);
+const t=z==="g"?"You're well recovered. Good day to push hard or try a new PR.":z==="y"?"Moderate recovery. Train as planned, but stop each set 1–2 reps before failure.":"Low recovery. The recovery version or the 20-minute version keeps your streak without digging a deeper hole.";
+return `<div class="card tip" style="border-color:${ZC[z]}55"><span class="tic" style="background:${ZC[z]}22;color:${ZC[z]}">${ico("bolt",20)}</span><div><b>Recovery ${r}% · ${ZN[z]}</b><p>${t}</p>${extra}</div></div>`}
+function healthView(){const st=whSt(),con=!!st.connected,td=whToday(),lr=whLatest("rec"),isToday=td&&td.rec!=null;
+const recV=isToday?td.rec:lr?lr.v:null,recDay=isToday?"today":lr?dshort(lr.t):"";
+const sl=whLatest("sp"),slh=whLatest("slp"),stn=whLatest("strain");
+const a=f=>{const s=whSeries(f,30).map(p=>p.v);return s.length>=3?avg(s):null};
+const lw=latest("w"),lb=latest("bf"),wA=avg(bodySeries("w").filter(p=>p.t>Date.now()-30*864e5).map(p=>p.v)),bA=avg(bodySeries("bf").filter(p=>p.t>Date.now()-30*864e5).map(p=>p.v));
+const last=f=>{const x=whLatest(f);return x?x.v:null};
+const upd=[con&&WH.at?`WHOOP ${dshort(WH.at)} ${hm(WH.at)}`:null,HC.on&&HC.at?`Health Connect ${dshort(HC.at)} ${hm(HC.at)}`:null].filter(Boolean).join(" · ");
+let h=`<div class="hd"><div><h1>Health</h1><div class="small">${upd?"Updated: "+upd:"Recovery, sleep, heart and body in one place"}</div></div>${con||HC.on?`<button class="chip" id="hsync" aria-label="Refresh data">↻ Refresh</button>`:""}</div>`;
+if(!canWhoop())h+=`<div class="card tip"><span class="tic">${ico("bolt",20)}</span><div><b>WHOOP and Google Health live in the Android app</b><p>Open Leverage on your phone to see recovery, HRV, sleep and strain here. Weight and body fat you log yourself show below.</p></div></div>`;
+else if(!con)h+=`<div class="card tip"><span class="tic">${ico("bolt",20)}</span><div><b>Connect WHOOP</b><p>See recovery, HRV, resting heart rate, sleep and strain here, unlock the heart badges and get your recovery-vs-training report.</p><button class="go" data-v="plan" data-o2="whoop" style="margin-top:10px;min-height:46px">Set up WHOOP</button></div></div>`;
+if(con&&WH.err)h+=`<div class="card" style="border-color:#ff7a7a66"><b style="color:#ff7a7a">WHOOP: ${esc(WH.err)}</b><p class="small" style="margin:4px 0 0">${/sign in/i.test(WH.err)?"Go to Plan → Settings & sync → WHOOP and tap Connect again.":"Tap Refresh to try again."}</p></div>`;
+if(con||Object.keys(WH.days).length){
+h+=`<div class="card dials">${dial(recV,100,recV==null?"#ffffff33":ZC[zone(recV)],"Recovery",recV==null?"":"%")}${dial(sl?sl.v:null,100,"#7b9cff","Sleep","%")}${dial(stn?stn.v:null,21,"#7b5cff","Strain","")}</div>
+<div class="small" style="text-align:center;margin:-4px 0 10px">${recV==null?"Waiting for your first WHOOP recovery":isToday?"Today's recovery":"Latest recovery: "+recDay}${slh?` · slept ${slh.v} h`:""}</div>`;
+if(isToday)h+=readiness(td.rec);
+h+=`<div class="sec">Heart & sleep <span class="small">vs 30-day average</span></div><div class="hgrid">
+${tile("HRV",last("hrv"),"ms",a("hrv"),"up")}${tile("Resting HR",last("rhr"),"bpm",a("rhr"),"down")}
+${tile("Sleep",last("slp"),"h",a("slp"),"up",1)}${tile("Sleep performance",last("sp"),"%",a("sp"),"up")}
+${tile("Respiratory rate",last("resp"),"rpm",a("resp"),"none",1)}${tile("Blood oxygen",last("spo2"),"%",a("spo2"),"up",1)}
+${tile("Skin temp",last("skin"),"°C",a("skin"),"none",1)}${tile("Day strain",last("strain"),"",a("strain"),"none",1)}</div>
+<div class="sec">Trends <div class="seg sm" style="margin:0">${[7,30,90].map(n=>`<button data-hr="${n}" aria-pressed="${hRange===n}">${n}d</button>`).join("")}</div></div>
+<div class="card"><div class="ch">Recovery</div>${recBars(hRange)}
+<div class="small" style="margin-top:14px">HRV (ms)</div><div class="fig2" style="min-height:150px"><svg id="hc1"></svg></div>
+<div class="small" style="margin-top:8px">Resting heart rate (bpm)</div><div class="fig2" style="min-height:150px"><svg id="hc2"></svg></div>
+<div class="small" style="margin-top:8px">Sleep (hours)</div><div class="fig2" style="min-height:150px"><svg id="hc3"></svg></div></div>`}
+h+=`<div class="sec">Body</div><div class="hgrid">${tile("Weight",lw?lw.v:null,"kg",wA,"none",1)}${tile("Body fat",lb?lb.v:null,"%",bA,"down",1)}</div>`;
+if(con||Object.keys(WH.days).length)h+=`<details class="blk" data-o="rvt"${op("rvt")}><summary><span class="bn">${ico("up",15)}</span><span class="bt"><b>Recovery vs your training</b><span class="small">How your workouts affect next-morning recovery</span></span><span class="chev">›</span></summary><div style="padding:0 14px 14px">${recoveryReport()}</div></details>`;
+const wo=(WH.wo||[]).slice(-6).reverse();
+if(wo.length)h+=`<div class="sec">WHOOP activities</div><div class="list">${wo.map(w=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(w.sp.replace(/[-_]/g," ").replace(/\b\w/g,c=>c.toUpperCase()))}</b><span class="small">${dshort(w.s)} · ${Math.max(1,Math.round((w.e-w.s)/60000))} min${w.ahr?` · avg ${w.ahr} bpm`:""}</span></span><span class="r">${w.st!=null?`Strain <b style="display:inline;color:var(--ink)">${w.st}</b>`:""}</span></div>`).join("")}</div>`;
+app.innerHTML=h;
+charts=[{el:"#hc1",series:[{c:"#c8ff3e",p:whSeries("hrv",hRange)}],zero:false},{el:"#hc2",series:[{c:"#ff7a9a",p:whSeries("rhr",hRange)}],zero:false},{el:"#hc3",series:[{c:"#7b9cff",p:whSeries("slp",hRange)}],zero:false}];drawCharts()}
+
+// ===== recovery vs training: what your workouts do to next-morning recovery =====
+function pearson(xs,ys){const n=xs.length;if(n<3)return null;const mx=avg(xs),my=avg(ys);let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=xs[i]-mx,dy=ys[i]-my;a+=dx*dy;b+=dx*dx;c+=dy*dy}return b&&c?a/Math.sqrt(b*c):null}
+const rWord=r=>{const x=Math.abs(r);return x<.2?"no real link":x<.4?"a weak":x<.6?"a moderate":"a strong"};
+function recoveryReport(){const byDay={};S.sessions.forEach(s=>{const k=dkey(s.start);(byDay[k]=byDay[k]||[]).push(s)});
+const keys=Object.keys(WH.days).map(k=>{const[y,m,d]=k.split("-").map(Number);return +new Date(y,m-1,d,12)}).sort((a,b)=>a-b);
+if(!keys.length)return`<p class="small" style="margin:0">No WHOOP recovery data yet.</p>`;
+const first=S.sessions.length?Math.min(...S.sessions.map(x=>x.start)):Infinity,f0=new Date(first);f0.setHours(12,0,0,0);
+const rows=[];for(let t=Math.max(keys[0]-864e5,+f0);t<=Date.now();t+=864e5){const k=dkey(t),nx=WH.days[dkey(t+864e5)];if(!nx||nx.rec==null)continue;
+const ss=(byDay[k]||[]).filter(isWorkout),sets=ss.reduce((a,s)=>a+Object.values(s.sets).flat().length,0),min=ss.reduce((a,s)=>a+(s.end-s.start)/60000,0);
+const same=WH.days[k]||{};rows.push({t,trained:ss.length>0,type:ss.length?(ss[0].mode==="test"?"Test day":ss[0].mode==="quick"?"20-min":ss[0].mode==="deload"?"Recovery":(S.plan.days[ss[0].k]||{}).name||ss[0].name):null,sets,min,next:nx.rec,hrvN:nx.hrv,hrv0:same.hrv,strain:same.strain,morning:same.rec})}
+const tr=rows.filter(r=>r.trained),rest=rows.filter(r=>!r.trained);
+if(tr.length<3)return`<p class="small" style="margin:0">Not enough data yet. This report needs at least 3 workout days with a WHOOP recovery the next morning (you have ${tr.length}). Keep training and wearing WHOOP and it fills in by itself.</p>`;
+const A=a=>Math.round(avg(a)),bar=(label,v,n,max=100)=>`<div class="hbar"><span>${label}</span><span class="bar"><i style="width:${v}%;background:${ZC[zone(v)]}"></i></span><span><b>${v}%</b></span></div><div class="small" style="margin:-6px 0 6px 80px">${n} day${n===1?"":"s"}</div>`;
+let h=`<p class="small" style="margin:0 0 10px">Based on ${rows.length} days since your first Leverage workout that have a WHOOP recovery the next morning; ${tr.length} of them were workout days.</p>`;
+const aT=A(tr.map(r=>r.next)),aR=rest.length?A(rest.map(r=>r.next)):null;
+h+=`<div class="ch" style="margin-top:4px">Next-morning recovery</div>${bar("After training",aT,tr.length)}${aR!=null?bar("After rest",aR,rest.length):""}`;
+const ins=[];if(aR!=null&&rest.length>=3){const d=aT-aR;ins.push(Math.abs(d)<4?`Your recovery is about the same after training days and rest days (${d>0?"+":""}${d} points). Your body handles this training load well.`:d<0?`After a workout your next-morning recovery is on average ${-d} points lower than after a rest day.`:`After a workout your next-morning recovery is on average ${d} points higher than after a rest day.`)}
+const types={};tr.forEach(r=>{(types[r.type]=types[r.type]||[]).push(r.next)});const tl=Object.entries(types).filter(([,v])=>v.length>=1).sort((a,b)=>avg(a[1])-avg(b[1]));
+if(tl.length>1){h+=`<div class="ch" style="margin-top:12px">By workout</div>`+tl.map(([n,v])=>bar(esc(n),A(v),v.length)).join("");const lo=tl[0],hi=tl[tl.length-1];if(lo[1].length>=3&&hi[1].length>=3&&A(hi[1])-A(lo[1])>=6)ins.push(`${lo[0]} costs you the most: ${A(lo[1])}% next morning, versus ${A(hi[1])}% after ${hi[0]}.`)}
+const rv=tr.length>=5?pearson(tr.map(r=>r.sets),tr.map(r=>r.next)):null;
+const sv=rows.filter(r=>r.strain!=null),rs=sv.length>=7?pearson(sv.map(r=>r.strain),sv.map(r=>r.next)):null;
+h+=`<div class="ch" style="margin-top:12px">Links</div><table class="tt"><tr><th>Compared</th><th>r</th><th>Days</th></tr>
+<tr><td>More sets → next recovery</td><td class="n">${rv==null?"–":rv.toFixed(2)}</td><td class="n">${tr.length}</td></tr>
+<tr><td>Day strain → next recovery</td><td class="n">${rs==null?"–":rs.toFixed(2)}</td><td class="n">${sv.length}</td></tr></table>
+<p class="small" style="margin:6px 0 0">r runs from −1 to 1. Below 0 means more of it goes with lower recovery the next morning; near 0 means no link. Needs at least 5 workout days (sets) or 7 days (strain).</p>`;
+if(rv!=null&&Math.abs(rv)>=.2)ins.push(`There is ${rWord(rv)} link between how many sets you do and your recovery the next morning (r = ${rv.toFixed(2)}): ${rv<0?"bigger sessions are followed by lower recovery":"bigger sessions don't hurt your recovery"}.`);
+const hv=tr.filter(r=>r.hrv0!=null&&r.hrvN!=null);if(hv.length>=3){const d=Math.round(avg(hv.map(r=>r.hrvN-r.hrv0)));h+=`<p class="small" style="margin:10px 0 0">HRV the morning after a workout: <b style="color:var(--ink)">${d>0?"+":""}${d} ms</b> compared with the morning of the workout (${hv.length} days).</p>`}
+const zm={g:[],y:[],r:[]};tr.forEach(r=>{if(r.morning!=null)zm[zone(r.morning)].push(r)});
+if(Object.values(zm).some(a=>a.length)){h+=`<div class="ch" style="margin-top:12px">How you trained by morning recovery</div><table class="tt"><tr><th>Morning</th><th>Workouts</th><th>Avg sets</th><th>Avg min</th></tr>${["g","y","r"].map(z=>`<tr><td><span style="color:${ZC[z]}">●</span> ${ZN[z]}</td><td class="n">${zm[z].length}</td><td class="n">${zm[z].length?Math.round(avg(zm[z].map(r=>r.sets))):"–"}</td><td class="n">${zm[z].length?Math.round(avg(zm[z].map(r=>r.min))):"–"}</td></tr>`).join("")}</table>`;
+if(zm.g.length>=3&&zm.r.length>=3){const d=Math.round(avg(zm.g.map(r=>r.sets))-avg(zm.r.map(r=>r.sets)));if(Math.abs(d)>=2)ins.push(`On green mornings you do about ${Math.abs(d)} ${d>0?"more":"fewer"} sets than on red mornings.`)}}
+if(ins.length)h=`<div class="card tip" style="margin:0 0 12px;background:var(--soft)"><span class="tic">${ico("bulb",20)}</span><div><b>What the data says</b>${ins.map(t=>`<p>${t}</p>`).join("")}</div></div>`+h;
+return h+`<p class="small" style="margin:10px 0 0">A link isn't proof of cause: sleep, stress, food and illness move recovery too.</p>`}
+
+// ===== WEEKLY REPORT =====
+let repW=0;
+function weekData(off){const mon=mondayOf(Date.now())+off*7*DAYMS,end=mon+7*DAYMS,ss=S.sessions.filter(s=>s.start>=mon&&s.start<end),wk=ss.filter(isWorkout);
+const sets=ss.reduce((a,s)=>a+Object.values(s.sets).flat().length,0),reps=ss.reduce((a,s)=>a+Object.entries(s.sets).reduce((x,[n,v])=>x+((s.types||{})[n]==="t"?0:v.reduce((p,q)=>p+q,0)),0),0);
+const min=Math.round(ss.reduce((a,s)=>a+(s.end-s.start)/60000,0)),days=new Set(wk.map(s=>dkey(s.start))).size,goal=S.plan.sched.filter(x=>x!=="rest").length;
+const wd7=[...Array(7)].map((_,i)=>WH.days[dkey(mon+i*DAYMS+12*36e5)]).filter(Boolean),wa=f=>{const v=wd7.map(d=>d[f]).filter(x=>x!=null);return v.length?avg(v):null};
+return{mon,end,ss,wk,sets,reps,min,days,goal,rec:wa("rec"),hrv:wa("hrv"),rhr:wa("rhr"),slp:wa("slp"),strain:wa("strain")}}
+function reportView(){const W=weekData(repW),P=weekData(repW-1);
+const dl=(a,b,dec=0,good="up")=>{if(a==null||b==null)return"";const d=Math.round((a-b)*Math.pow(10,dec))/Math.pow(10,dec);if(!d)return`<span class="small">same as last week</span>`;const better=good==="none"?null:good==="up"?d>0:d<0;return `<span class="small" style="color:${better==null?"var(--mut)":better?"#2fe37a":"#ff7a7a"}">${d>0?"▲":"▼"} ${Math.abs(d)} vs last week</span>`};
+const prs=[];const names=new Set(W.wk.flatMap(s=>Object.keys(s.sets)));names.forEach(n=>{const b=best(n,W.mon);let m=null;W.wk.forEach(s=>(s.sets[n]||[]).forEach(v=>{if(m==null||v>m)m=v}));if(m!=null&&b!=null&&m>b)prs.push([n,b,m])});
+const badges=Object.entries(S.ach||{}).filter(([id,t])=>BID[id]&&t>=W.mon&&t<W.end).map(([id])=>BID[id]);
+const skills=[];for(const id in (S.skm||{}))for(const i in S.skm[id]){const t=S.skm[id][i];if(t>=W.mon&&t<W.end&&SK[id])skills.push(`${SK[id].name}: ${SK[id].st[+i][0]} ✓`)}
+const bw=bodySeries("w"),bf=bodySeries("bf"),at=(a,t)=>{const x=a.filter(p=>p.t<t);return x.length?x[x.length-1].v:null};
+const w1=at(bw,W.end),w0=at(bw,W.mon),f1=at(bf,W.end),f0=at(bf,W.mon);
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+let h=`<button class="ghost" data-v="prog" style="padding:0;margin-bottom:6px">‹ Progress</button><div class="hd"><div><h1>Week report</h1><div class="small">${fmtD(W.mon)} – ${fmtD(W.end-DAYMS)}${repW===0?" · this week":""}</div></div><div class="pgrow"><button id="rw-" aria-label="Previous week">‹</button><button id="rw+" aria-label="Next week"${repW>=0?" disabled":""}>›</button></div></div>
+<div class="kpis"><div class="card kpi"><div class="num">${W.days}<span style="font-size:24px;color:var(--mut)">/${W.goal}</span></div><div class="lab">Workouts</div>${dl(W.days,P.days)}</div>
+<div class="card kpi"><div class="num">${W.sets}</div><div class="lab">Sets</div>${dl(W.sets,P.sets)}</div>
+<div class="card kpi"><div class="num">${W.reps}</div><div class="lab">Reps</div>${dl(W.reps,P.reps)}</div>
+<div class="card kpi"><div class="num">${W.min}<span style="font-size:20px;color:var(--mut)"> min</span></div><div class="lab">Trained</div>${dl(W.min,P.min)}</div></div>`;
+h+=`<div class="sec">Personal records</div><div class="card">${prs.length?prs.map(([n,b,m])=>`<div class="hbar" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(n)}</span><span><b>${m}</b> <span class="small">was ${b}</span></span></div>`).join(""):`<p class="small" style="margin:0">No new records this week.</p>`}</div>`;
+if(badges.length||skills.length)h+=`<div class="sec">Unlocked</div><div class="card">${badges.map(b=>`<div class="hbar" style="grid-template-columns:44px minmax(0,1fr)">${medal(b,true,36)}<span><b>${b.n}</b> <span class="small">${TIER[b.t].n}</span></span></div>`).join("")}${skills.map(s=>`<p style="margin:6px 0">${esc(s)}</p>`).join("")}</div>`;
+if(W.rec!=null||W.slp!=null)h+=`<div class="sec">Recovery (WHOOP)</div><div class="kpis">
+<div class="card kpi"><div class="num" style="color:${W.rec==null?"inherit":ZC[zone(W.rec)]}">${W.rec==null?"–":Math.round(W.rec)+"%"}</div><div class="lab">Avg recovery</div>${dl(W.rec,P.rec)}</div>
+<div class="card kpi"><div class="num">${W.hrv==null?"–":Math.round(W.hrv)}<span style="font-size:18px;color:var(--mut)"> ms</span></div><div class="lab">Avg HRV</div>${dl(W.hrv,P.hrv)}</div>
+<div class="card kpi"><div class="num">${W.rhr==null?"–":Math.round(W.rhr)}<span style="font-size:18px;color:var(--mut)"> bpm</span></div><div class="lab">Avg resting HR</div>${dl(W.rhr,P.rhr,0,"down")}</div>
+<div class="card kpi"><div class="num">${W.slp==null?"–":r1(W.slp)}<span style="font-size:18px;color:var(--mut)"> h</span></div><div class="lab">Avg sleep</div>${dl(W.slp,P.slp,1)}</div></div>`;
+if(w1!=null||f1!=null)h+=`<div class="sec">Body</div><div class="kpis"><div class="card kpi"><div class="num">${w1==null?"–":w1.toFixed(1)}<span style="font-size:18px;color:var(--mut)"> kg</span></div><div class="lab">Weight${w0!=null&&w1!=null&&w0!==w1?` · ${w1-w0>0?"+":""}${(w1-w0).toFixed(1)} this week`:""}</div></div>
+<div class="card kpi"><div class="num">${f1==null?"–":f1.toFixed(1)}<span style="font-size:18px;color:var(--mut)"> %</span></div><div class="lab">Body fat${f0!=null&&f1!=null&&f0!==f1?` · ${f1-f0>0?"+":""}${(f1-f0).toFixed(1)} this week`:""}</div></div></div>`;
+h+=`<div class="sec">Sessions</div>${W.ss.length?`<div class="list">${W.ss.map(s=>`<button class="it" data-ses="${s.id}" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(s.name)}</b><span class="small">${dshort(s.start)} · ${Math.max(1,Math.round((s.end-s.start)/60000))} min · ${Object.values(s.sets).flat().length} sets</span></span><span class="r">›</span></button>`).join("")}</div>`:`<p class="small">No sessions this week.</p>`}
+<button class="go" id="cprep" style="margin-top:14px;min-height:48px">Copy report for WHOOP</button>`;
+app.innerHTML=h}
+function reportText(){const W=weekData(repW);const f=t=>new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+let t=`My training week ${f(W.mon)} – ${f(W.end-DAYMS)}: ${W.days}/${W.goal} workouts, ${W.sets} sets, ${W.reps} reps, ${W.min} minutes.`;
+if(W.rec!=null)t+=` WHOOP averages: recovery ${Math.round(W.rec)}%, HRV ${Math.round(W.hrv)} ms, resting HR ${Math.round(W.rhr)} bpm${W.slp!=null?`, sleep ${r1(W.slp)} h`:""}.`;
+return t+"\n\n"+W.ss.map(summary).join("\n\n—\n\n")}
+
+// ===== settings: WHOOP connection + notifications + widget (Android app only) =====
+function whoopHTML(){if(!canWhoop())return"";const st=whSt();
+let h=`<div class="sec" id="whoopcard">WHOOP</div><div class="card">`;
+if(st.connected){h+=`<div class="ch" style="color:#2fe37a">✓ WHOOP connected</div><p class="small" style="margin:0 0 10px">${WH.at?`Last sync ${dshort(WH.at)} ${hm(WH.at)}. `:""}Leverage reads recovery, HRV, resting heart rate, sleep, strain and activities. It syncs every time you open the app.</p>${WH.err?`<p class="small" style="color:#ff7a7a;margin:0 0 10px">${esc(WH.err)}</p>`:""}
+<div class="row"><button id="whsync">Sync now</button><button id="whconnect">Sign in again</button></div><button class="ghost" id="whout" style="width:100%;margin-top:6px">Disconnect WHOOP</button>`}
+else{h+=`<p class="small" style="margin:0 0 10px">One-time setup, about 5 minutes. WHOOP only gives recovery and HRV to apps you register yourself.</p>
+<ol class="steps" style="margin:0 0 10px"><li>On your computer or phone, open <b>developer-dashboard.whoop.com</b> and sign in with your WHOOP account.</li><li>Create a <b>Team</b> (any name), then <b>Create App</b>: name <i>Leverage</i>, contact = your email, privacy policy = <b>${esc(MAIN_URL)}privacy.html</b>.</li><li>Redirect URL: <button class="ghost" id="whcopy" style="min-height:0;padding:0;color:var(--red);font-weight:600;text-align:left">${esc(st.redirect||"")} (tap to copy)</button></li><li>Tick all scopes (recovery, cycles, sleep, workout, body measurement), save, and copy the <b>Client ID</b> and <b>Client Secret</b> here.</li></ol>
+<label class="small" for="whid">Client ID</label><input id="whid" autocomplete="off" spellcheck="false" value="${esc(st.id||"")}" placeholder="Paste your Client ID">
+<label class="small" for="whsec" style="display:block;margin-top:8px">Client Secret</label><input id="whsec" type="password" autocomplete="off" spellcheck="false" placeholder="${st.creds?"Saved · paste again to change":"Paste your Client Secret"}">
+${st.err?`<p class="small" style="color:#ff7a7a;margin:8px 0 0">${esc(st.err)}</p>`:""}
+<button class="go" id="whconnect" style="margin-top:10px;min-height:48px">Save & connect WHOOP</button><p class="small" style="margin:8px 0 0">You'll sign in on WHOOP's own page; Leverage never sees your password. Your secret stays on this phone.</p>`}
+return h+`</div>`}
+function notifHTML(){if(!NATIVE||typeof NATIVE.notifStatus!=="function")return"";const r=remSet(),ok=notifOK();
+const row=(id,label,on,extra="")=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto auto;gap:10px"><label class="chk" for="${id}">${label}</label>${extra}<input type="checkbox" id="${id}" style="width:22px;min-height:22px"${on?" checked":""}></div>`;
+return `<div class="sec">Notifications</div>${ok?"":`<div class="card tip" style="margin-bottom:8px"><span class="tic">${ico("bolt",20)}</span><div><b>Notifications are off</b><p>Allow them so reminders, the lock-screen rest timer and the Sunday report can reach you.</p><button class="go" id="notifon" style="margin-top:10px;min-height:44px">Allow notifications</button></div></div>`}
+<div class="list">${row("rem_on","Training-day reminder",r.on,`<input type="time" id="rem_t1" value="${esc(r.t1)}" style="width:128px;min-height:40px;padding:0 8px" aria-label="Reminder time">`)}
+${row("rem_t2on","Nudge if I haven't trained yet",r.t2on,`<input type="time" id="rem_t2" value="${esc(r.t2)}" style="width:128px;min-height:40px;padding:0 8px" aria-label="Nudge time">`)}
+${row("rem_rep","Weekly report (Sunday 19:00)",r.rep)}${row("rem_lock","Rest timer on the lock screen",r.lock)}</div>
+<p class="small" style="margin:8px 4px 0">Reminders only come on training days, and not at all once you've trained that day.</p>
+<div class="sec">Home-screen widget</div><div class="card"><p class="small" style="margin:0">Touch and hold an empty spot on your home screen → <b>Widgets</b> → <b>Leverage</b>, and drag it onto your screen. It shows today's workout, your streak, the week and your recovery.</p></div>`}
+const MAIN_URL="https://clonekiddo.github.io/leverage-app/";
+
+// ===== events for the new screens (called first by the shared handlers) =====
+function hClick(b,id){
+if(id==="hsync"){const a=whoopSync(true);if(HC.on&&NATIVE&&NATIVE.healthRead)NATIVE.healthRead(400);if(!a&&!HC.on)toast("Nothing to refresh yet");else if(!a)toast("Refreshing Google Health…");else toast("Syncing WHOOP…");return true}
+if(b.dataset.hr){hRange=+b.dataset.hr;quiet(healthView);return true}
+if(b.dataset.o2==="whoop"){view="plan";OPEN.add("set");render();setTimeout(()=>{const c=$("#whoopcard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60);return true}
+if(id==="whconnect"){const idv=($("#whid")||{}).value,sec=($("#whsec")||{}).value,st=whSt();
+if($("#whid")){if(!idv||!idv.trim())return toast("Paste your Client ID first"),true;if(!(sec&&sec.trim())&&!st.creds)return toast("Paste your Client Secret first"),true;
+if(sec&&sec.trim())NATIVE.whoopSave(idv.trim(),sec.trim());else if(idv.trim()!==st.id)return toast("Paste the Client Secret again for this Client ID"),true}
+WH.at=0;WH.err="";saveWH();if(!NATIVE.whoopConnect())toast("Save your Client ID and Secret first");return true}
+if(id==="whsync"){if(!whoopSync(true))toast("Already syncing…");else toast("Syncing WHOOP…");return true}
+if(id==="whout"){if(b.dataset.sure){NATIVE.whoopDisconnect();WH={days:{},wo:[],at:0,body:null};saveWH();pushNative(true)}else{b.dataset.sure=1;b.textContent="Tap again to disconnect"}return true}
+if(id==="whcopy"){copy(Whoop_REDIRECT());return true}
+if(id==="notifon"){NATIVE.notifRequest();return true}
+if(id==="rw-"){repW--;reportView();scrollTo(0,0);return true}
+if(id==="rw+"){repW=Math.min(0,repW+1);reportView();scrollTo(0,0);return true}
+if(id==="cprep"){copy(reportText());return true}
+if(id==="toreport"){repW=0;view="report";render();scrollTo(0,0);return true}
+if(id==="remyes"){S.set.remAsked=1;savePlan();NATIVE.notifRequest();quiet(render);return true}
+if(id==="remno"){S.set.remAsked=1;savePlan();quiet(render);return true}
+return false}
+const Whoop_REDIRECT=()=>whSt().redirect||MAIN_URL+"whoop-callback";
+function hChange(t){if(!/^rem_/.test(t.id))return false;const r=remSet();
+if(t.id==="rem_t1"||t.id==="rem_t2"){if(/^\d{2}:\d{2}$/.test(t.value))r[t.id.slice(4)]=t.value}else r[t.id.slice(4)]=t.checked?1:0;
+savePlan();pushNative(true);if(t.type==="checkbox"&&t.checked&&!notifOK())NATIVE.notifRequest();return true}
+function remPromptHTML(){if(!NATIVE||typeof NATIVE.notifStatus!=="function"||S.set.remAsked||notifOK())return"";
+return `<div class="card tip"><span class="tic">${ico("bolt",20)}</span><div><b>Turn on training reminders?</b><p>A reminder at ${esc(remSet().t1)} on training days, a nudge at ${esc(remSet().t2)} if you haven't trained, the lock-screen rest timer and your Sunday report.</p><div class="row" style="margin-top:10px"><button class="go" id="remyes" style="min-height:44px">Turn on</button><button id="remno" style="min-height:44px">Not now</button></div></div></div>`}
+
 window.appBack=()=>{if(document.querySelector(".toast")){document.querySelectorAll(".toast").forEach(t=>t.remove())}
 if(view==="run"){const b=$("#back");if(b&&!b.disabled)b.click();else toast("Tap ✕ End to stop the workout");return true}
-if(view==="exd"||view==="skd"){view="lib";render();scrollTo(0,0);return true}if(view==="ses"){view="prog";render();return true}
+if(view==="exd"||view==="skd"){view="lib";render();scrollTo(0,0);return true}if(view==="ses"||view==="report"){view="prog";render();return true}
 if(view!=="home"){view="home";pick=null;render();scrollTo(0,0);return true}return false};
 checkAch();if(NATIVE&&typeof NATIVE.healthRead==="function"&&HC.on){try{NATIVE.healthRead(400)}catch(e){}}
-if(R)view="run";render();
+if(R)view="run";else{try{const o=NATIVE&&typeof NATIVE.takeOpen==="function"?NATIVE.takeOpen():"";if(/^(home|report|health)$/.test(o))view=o}catch(e){}}render();
+// WHOOP: refresh on start and whenever the app comes back to the front (at most every 20 minutes unless asked)
+const whAuto=()=>{if(canWhoop()&&(!WH.at||Date.now()-WH.at>20*60000))whoopSync(false)};whAuto();
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){whAuto();pushNative(true);if(view==="home"&&!R)quiet(render)}});
 
 // ===== sync: Claude account (inside claude.ai) or Supabase (installed app) =====
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
