@@ -272,6 +272,7 @@ input[type=checkbox]{accent-color:var(--red)}
 .cdone{position:relative;margin-top:12px;font-size:14px;font-weight:600;color:var(--red);background:#c8ff3e1a;border:1px solid #c8ff3e40;border-radius:14px;padding:10px 12px}
 .qrow button#logcardio{flex-basis:100%}
 .cseg{display:flex;gap:8px;margin:14px 0}.cseg button{flex:1;min-height:56px;font-size:16px;font-weight:600}.cseg button[aria-pressed=true]{background:var(--red);color:var(--on);border-color:var(--red)}
+.cdone{display:flex;align-items:center;justify-content:space-between;gap:8px}.cdx{min-height:32px;border-radius:10px;padding:0 10px;font-size:12px;font-weight:600;background:transparent;border-color:#c8ff3e55;color:var(--red);flex:none}
 </style>
 
 <script>
@@ -532,8 +533,8 @@ const workDays=()=>{const d=new Set(S.sessions.filter(isWorkout).map(s=>dkey(s.s
 const kts=k=>{const[y,m,d]=k.split("-").map(Number);return +new Date(y,m-1,d,12)};
 // running and soccer count as a training day, like Leg day: from WHOOP (15+ min) or logged by hand
 const CARDIO=/running|soccer|football|futsal/i;
-function cardioByDay(){const m=new Map();S.sessions.forEach(s=>{if(s.cardio){const k=dkey(s.start);if(!m.has(k))m.set(k,{sp:s.cardio,min:Math.round((s.end-s.start)/60000),manual:true})}});
-((typeof WH!=="undefined"&&WH.wo)||[]).forEach(w=>{if(CARDIO.test(w.sp||"")&&w.e-w.s>=15*60000){const k=dkey(w.s);if(!m.has(k))m.set(k,{sp:/soccer|football|futsal/i.test(w.sp)?"Soccer":"Running",min:Math.round((w.e-w.s)/60000)})}});return m}
+function cardioByDay(){const m=new Map(),ign=new Set((S.set&&S.set.cIgn)||[]);S.sessions.forEach(s=>{if(s.cardio){const k=dkey(s.start);if(!m.has(k))m.set(k,{sp:s.cardio,min:Math.round((s.end-s.start)/60000),manual:true,sid:s.id})}});
+((typeof WH!=="undefined"&&WH.wo)||[]).forEach(w=>{if(!ign.has(w.id)&&CARDIO.test(w.sp||"")&&w.e-w.s>=15*60000){const k=dkey(w.s);if(!m.has(k))m.set(k,{sp:/soccer|football|futsal/i.test(w.sp)?"Soccer":"Running",min:Math.round((w.e-w.s)/60000),wid:w.id})}});return m}
 function streaks(){const done=workDays(),dayMs=864e5;let cur=0;const d=new Date();d.setHours(12,0,0,0);
 for(let i=0;i<730;i++){const k=dkey(d),sch=S.plan.sched[wd(d)]!=="rest";if(done.has(k))cur++;else if(sch&&i>0)break;d.setTime(d-dayMs)}
 let best=cur,run=0;if(S.sessions.length){const s=new Date(Math.min(...S.sessions.map(x=>x.start)));s.setHours(12,0,0,0);const end=new Date();end.setHours(12,0,0,0);
@@ -598,7 +599,7 @@ let h=`<div class="hd"><div><div class="small">${new Date().toLocaleDateString(u
 <div class="hchips"><span>${ico("clock",15)} ${estSteps(steps)} min</span><span>${ico("list",15)} ${testDay?TESTS.length+" tests + skills":d.ex.length?d.ex.length+" exercises":d.stretch.length+" stretches"}</span>${(X.sk||[]).length&&k!=="rest"&&!testDay?`<span>${ico("target",15)} ${(X.sk||[]).map(i=>SK[i]?SK[i].name:"").join(" + ")}</span>`:""}</div>
 <div class="mus">${(testDay?FOCUS.test:FOCUS[k]||[]).map(m=>`<span>${m}</span>`).join("")}${di===ti&&TR!=null?`<span style="color:${ZC[zone(TR)]};border-color:${ZC[zone(TR)]}66">Recovery ${TR}%</span>`:""}</div>
 <button class="go${k==="rest"?" teal":""}" id="start" data-k="${k}" data-mode="${mode}" data-di="${di}">${R?"Continue "+esc(R.name||""):testDay?"Start test day":mode==="deload"?"Start recovery workout":d.ex.length?"Start workout":"Start stretching"} →</button>
-${R?"":`${CD?`<div class="cdone">✓ ${CD.sp==="Soccer"?"⚽":"🏃"} ${CD.sp}${CD.min?` · ${CD.min} min`:""} counts as ${k==="legs"?"leg day":"a training day"}${CD.manual?"":" (from WHOOP)"}</div>`:""}<div class="qrow">${k==="legs"&&!CD&&di===ti?`<button id="logcardio">🏃 Ran or played soccer instead</button>`:""}${testDay?`<button data-k="${k}" data-mode="deload" data-di="${di}">Recovery workout instead</button>`:d.ex.length&&k!=="full"?`<button data-k="${k}" data-mode="quick" data-di="${di}">⚡ 20-min version</button>`:""}${k!=="full"?`<button data-k="full" data-mode="normal" data-di="${di}">Quick full body</button>`:""}</div>`}</div>
+${R?"":`${CD?`<div class="cdone"><span>✓ ${CD.sp==="Soccer"?"⚽":"🏃"} ${CD.sp}${CD.min?` · ${CD.min} min`:""} counts as ${k==="legs"?"leg day":"a training day"}${CD.manual?"":" (from WHOOP)"}</span><button class="cdx" data-cdx="${CD.manual?"s:"+CD.sid:"w:"+CD.wid}" aria-label="Don't count this">Remove</button></div>`:""}<div class="qrow">${k==="legs"&&!CD&&di===ti?`<button id="logcardio">🏃 Ran or played soccer instead</button>`:""}${testDay?`<button data-k="${k}" data-mode="deload" data-di="${di}">Recovery workout instead</button>`:d.ex.length&&k!=="full"?`<button data-k="${k}" data-mode="quick" data-di="${di}">⚡ 20-min version</button>`:""}${k!=="full"?`<button data-k="full" data-mode="normal" data-di="${di}">Quick full body</button>`:""}</div>`}</div>
 ${di===ti&&k!=="rest"&&TR!=null&&!R?readiness(TR,zone(TR)==="r"&&!testDay?`<div class="row" style="margin-top:10px"><button data-k="${k}" data-mode="deload" data-di="${di}" style="min-height:44px">Recovery version</button><button data-k="${k}" data-mode="quick" data-di="${di}" style="min-height:44px">20-min version</button></div>`:""):""}${remPromptHTML()}${C.deload?`<div class="card tip"><span class="tic">${ico("target",20)}</span><div><b>${testDay?"Week 6: test week":"Week 6: recovery week"}</b><p>${testDay?"Start with your test day: one max set per exercise and a max attempt on each skill. After that, the rest of this week has half the sets so your body recovers before the next cycle.":"Half the sets and no finishers this week. Your body gets stronger while it recovers. Next week a new cycle starts."}</p></div></div>`:""}
 <div class="strip">${strip}</div>
 <div class="tiles"><div class="card tile">${ring(w.done,w.goal)}<div><div class="num"><span data-count="${w.done}">${w.done}</span>/${w.goal}</div><div class="lab">Week goal</div></div></div>
@@ -1002,7 +1003,7 @@ const canWhoop=()=>!!(NATIVE&&typeof NATIVE.whoopStatus==="function");
 const whSt=()=>{if(!canWhoop())return{};try{return JSON.parse(NATIVE.whoopStatus())||{}}catch(e){return{}}};
 let whBusy=0,whManual=false;
 function whoopSync(manual){if(!canWhoop())return false;if(whBusy&&Date.now()-whBusy<90000)return false;const st=whSt();if(!st.connected)return false;
-whManual=!!manual;whBusy=Date.now();const since=WH.at?WH.at-4*864e5:Date.now()-200*864e5;NATIVE.whoopSync(since);return true}
+whManual=!!manual;whBusy=Date.now();const since=WH.at?Math.min(WH.at-4*864e5,Date.now()-30*864e5):Date.now()-200*864e5;NATIVE.whoopSync(since);return true}
 const r1=v=>v==null||isNaN(v)?null:Math.round(v*10)/10;
 function whMerge(m){const sl={},cycDay={};
 (m.sleep||[]).forEach(s=>{if(s&&!s.nap)sl[s.id]=s});
@@ -1014,7 +1015,7 @@ const asleep=(g.total_in_bed_time_milli||0)-(g.total_awake_time_milli||0);if(asl
 d.resp=r1(c.respiratory_rate)??d.resp;d.deep=r1((g.total_slow_wave_sleep_time_milli||0)/36e5);d.remh=r1((g.total_rem_sleep_time_milli||0)/36e5)});
 (m.cycle||[]).forEach(c=>{if(!c||c.score_state!=="SCORED"||!c.score)return;const t=Date.parse(c.start);if(isNaN(t))return;const k=cycDay[c.id]||dkey(t+12*36e5),d=WH.days[k]=WH.days[k]||{};
 d.strain=r1(c.score.strain);d.kj=Math.round(c.score.kilojoule||0)});
-const wo=new Map((WH.wo||[]).map(x=>[x.id,x]));(m.workout||[]).forEach(w=>{if(!w||!w.start)return;const c=w.score||{};
+const wo=new Map((WH.wo||[]).map(x=>[x.id,x]));if(Array.isArray(m.workout)&&m.since){const got=new Set(m.workout.map(w=>w&&w.id));for(const[id,x]of wo)if(x.s>=m.since+60000&&!got.has(id))wo.delete(id)}(m.workout||[]).forEach(w=>{if(!w||!w.start)return;const c=w.score||{};
 wo.set(w.id,{id:w.id,s:Date.parse(w.start),e:Date.parse(w.end),sp:w.sport_name||"Activity",st:r1(c.strain),ahr:c.average_heart_rate?Math.round(c.average_heart_rate):null,mhr:c.max_heart_rate?Math.round(c.max_heart_rate):null})});
 WH.wo=[...wo.values()].filter(x=>!isNaN(x.s)).sort((a,b)=>a.s-b.s).slice(-400);
 if(m.body&&m.body.weight_kilogram)WH.body={w:r1(m.body.weight_kilogram),h:m.body.height_meter,mhr:m.body.max_heart_rate};
@@ -1211,6 +1212,9 @@ ${due?`<p class="small" style="margin:10px 0 0;color:var(--red)">${l?"A week has
 <div class="row" style="margin-top:10px"><input id="vo2in" inputmode="decimal" placeholder="VO2 max, e.g. 48.5" aria-label="VO2 max"><button class="go" id="vo2add" style="flex:0 0 80px;min-height:44px">Add</button></div>
 ${a.length>1?`<div class="fig2" style="min-height:150px;margin-top:10px"><svg id="hc4"></svg></div>`:""}</div>`}
 function hClick(b,id){
+if(b.dataset.cdx){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap to confirm";return true}const[t,x]=b.dataset.cdx.split(/:(.+)/);
+if(t==="s"){const ds=S.sessions.find(q=>q.id===x);S.sessions=S.sessions.filter(q=>q.id!==x);if(col)col.doc(x).delete().catch(()=>{});saveL();toast(`${ds?ds.cardio:"Activity"} removed`)}
+else{S.set.cIgn=[...new Set([...(S.set.cIgn||[]),x])].slice(-200);savePlan();toast("Won't count this WHOOP activity")}quiet(render);return true}
 if(id==="vo2add"){const v=parseFloat((($("#vo2in")||{}).value||"").replace(",","."));if(!(v>=15&&v<=95))return toast("Enter your VO2 max (between 15 and 95)"),true;
 S.vo2=S.vo2||[];S.vo2.push({t:Date.now(),v:Math.round(v*10)/10});saveL();if(col)col.doc("vo2").set({vo2:S.vo2}).catch(()=>{});const nw=checkAch();
 toast(nw.length?"New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅":"VO2 max saved ✓");quiet(render);return true}
