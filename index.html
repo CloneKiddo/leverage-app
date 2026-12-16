@@ -276,6 +276,10 @@ input[type=checkbox]{accent-color:var(--red)}
 .ytcard{margin:6px 0 12px;padding:14px}.ytcard b{font-size:16px}.ytcard p{margin:4px 0 10px}.ytcard .row{gap:8px}
 .ytplay{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:16px;background:#ff0033;color:#fff;font-weight:700;text-decoration:none;flex:0 0 auto}
 .ytcard .go{flex:1;min-height:48px;margin:0}.ytskip{width:100%;text-align:left;color:var(--teal);padding:0;min-height:36px;margin:-4px 0 6px;font-size:14px}
+.bcell{position:relative}.pips{display:flex;gap:3px;justify-content:center;margin-top:3px}.pips i{width:6px;height:6px;border-radius:9px;background:#ffffff1f}
+.ladder{margin-top:14px;text-align:left;display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto;padding:2px}
+.lrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#ffffff08;border:1px solid transparent}
+.lrow b{display:block;font-size:14px}.lrow .small{display:block;font-size:12px;line-height:1.35}.lrow:not(.got) b{color:var(--mut)}.lrow.nx{border-color:#c8ff3e55;background:#c8ff3e0d}.lrow.nx b{color:var(--ink)}.lrow.foc{box-shadow:0 0 0 1.5px #ffffff40 inset}
 </style>
 
 <script>
@@ -477,32 +481,79 @@ B("vo60","Heart","g","VO2 max 60","Reach a VO2 max of 60 (WHOOP estimate)",maxVO
 B("vo65","Heart","p","VO2 max 65","Reach a VO2 max of 65 (WHOOP estimate)",maxVO2,65,"vo2"),
 B("vo70","Heart","l","VO2 max 70","Reach a VO2 max of 70: elite endurance (WHOOP estimate)",maxVO2,70,"vo2")];
 const BID=Object.fromEntries(BADGES.map(b=>[b.id,b]));
+// ===== badge tracks: one upgrading badge per track, each with its own shape and symbol =====
+const SEAL=(n,r1,r2)=>{let d="";for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,r=i%2?r2:r1;d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return d+"Z"};
+const POLY=(n,r,rot=0)=>{let d="";for(let i=0;i<n;i++){const a=2*Math.PI*i/n-Math.PI/2+rot;d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return d+"Z"};
+const SHP={hex:"M50 4 90 27v46L50 96 10 73V27z",
+shield:"M50 4 88 17v31c0 25-16 41-38 48C28 89 12 73 12 48V17z",
+flame:"M50 3c4 14 14 21 22 31 9 11 14 22 12 36-3 17-17 27-34 27S19 87 16 70c-2-13 3-24 10-32 1 8 5 13 10 15-3-18 4-33 14-50z",
+heart:"M50 93C23 74 5 57 5 35 5 18 17 6 32 6c8 0 14 4 18 10 4-6 10-10 18-10 15 0 27 12 27 29 0 22-18 39-45 58z",
+circle:"M50 4a46 46 0 1 1-.01 0z",
+drop:"M50 3c12 22 35 40 35 62a35 35 0 0 1-70 0C15 43 38 25 50 3z",
+cal:"M20 12h60a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12H20A12 12 0 0 1 8 82V24a12 12 0 0 1 12-12z",
+plate:SEAL(10,47,42),star:SEAL(8,48,36),oct:POLY(8,47,Math.PI/8),lung:"M50 6c6 0 9 4 9 10v6c14-6 31 2 33 22 2 21-3 40-18 47-10 4-19-1-22-11-1-4-2-9-2-14 0 5-1 10-2 14-3 10-12 15-22 11C11 84 6 65 8 44c2-20 19-28 33-22v-6c0-6 3-10 9-10z",
+pill:"M30 8h40a22 22 0 0 1 22 22v40a22 22 0 0 1-22 22H30A22 22 0 0 1 8 70V30A22 22 0 0 1 30 8z",
+mon:"M14 14h72a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60l5 12H35l5-12H14A10 10 0 0 1 4 68V24a10 10 0 0 1 10-10z"};
+const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',
+cyc:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',grip:'<path d="M4 5h16M8 5v6a4 4 0 0 0 8 0V5M12 15v5"/>',
+hs:'<path d="M12 21v-4M12 13a2 2 0 1 0 0-.1M8 3l4 6 4-6M12 9v4"/>',lever:'<path d="M3 4h18M7 4v5M17 4v5M7 9h10"/><circle cx="5" cy="9" r="2"/>',dip:'<path d="M4 21V10M20 21V10M2 10h4M18 10h4M12 3a2 2 0 1 0 0 .1M12 7v6M8 11l4 4 4-4"/>',
+squat:'<path d="M12 4a2 2 0 1 0 0 .1M12 7v6l-4 3v4M12 13l4 3v4M8 10h8"/>',nordic:'<path d="M4 20h16M6 20l3-8 8-6"/><circle cx="18" cy="5" r="2"/>',scale:'<path d="M12 4a2 2 0 1 0 0 .1M5 21l2-9h10l2 9M9 16h6"/>'};
+const TRACKS=[
+{id:"T_work",c:"Consistency",n:"Workouts",sh:"hex",ic:()=>IC.bolt,ids:["first","w10","w25","w50","w100","w250"]},
+{id:"T_streak",c:"Consistency",n:"Streak",sh:"flame",ic:()=>IC.flame,ids:["st7","st14","st30","st60"]},
+{id:"T_goal",c:"Consistency",n:"Perfect weeks",sh:"cal",ic:()=>SYM.cal,ids:["gw4","gw12","gw40"]},
+{id:"T_cyc",c:"Consistency",n:"Cycles",sh:"circle",ic:()=>SYM.cyc,ids:["t1","t4","t8"]},
+{id:"T_reps",c:"Volume",n:"Total reps",sh:"plate",ic:()=>VOL,ids:["r1k","r10k","r50k","r100k"]},
+{id:"T_hours",c:"Volume",n:"Hours trained",sh:"circle",ic:()=>IC.clock,ids:["h10","h50","h100","h250"]},
+{id:"T_pu",c:"Push",n:"Push-ups",sh:"shield",ic:()=>GIC.Push,ids:["pu10","pu25","pu40","pu60"]},
+{id:"T_dip",c:"Push",n:"Dips",sh:"shield",ic:()=>SYM.dip,ids:["dip5","dip15","dip25"]},
+{id:"T_pushm",c:"Push",n:"Push mastery",sh:"shield",ic:()=>STAR,ids:["pike10","dia15","arch5","pp10","hspu1","hspu5","oap3"]},
+{id:"T_pl",c:"Pull",n:"Pull-ups",sh:"pill",ic:()=>GIC.Pull,ids:["pl1","pl5","pl10","pl15","pl20"]},
+{id:"T_pullm",c:"Pull",n:"Pull mastery",sh:"pill",ic:()=>STAR,ids:["row20","chin10","lsp5","ap3","mu1","mu5"]},
+{id:"T_legs",c:"Legs",n:"Squats & pistols",sh:"oct",ic:()=>SYM.squat,ids:["sq50","bss15","pis1","pis5","pis10"]},
+{id:"T_nord",c:"Legs",n:"Nordic curls",sh:"oct",ic:()=>SYM.nordic,ids:["nord1","nord5"]},
+{id:"T_core",c:"Core",n:"Core & L-sit",sh:"circle",ic:()=>GIC.Core,ids:["hol60","tls30","ls10","ttb10","ls30"]},
+{id:"T_grip",c:"Core",n:"Grip",sh:"circle",ic:()=>SYM.grip,ids:["hang60","hang120"]},
+{id:"T_hs",c:"Skills",n:"Handstand",sh:"star",ic:()=>SYM.hs,ids:["hsw60","hs5","hs30","hs60"]},
+{id:"T_fl",c:"Skills",n:"Front lever",sh:"star",ic:()=>SYM.lever,ids:["fl1","fl2","fl3","fl4"]},
+{id:"T_bf",c:"Body",n:"Body fat",sh:"drop",ic:()=>SYM.drop,ids:["body1","bf20","bf17","bf15","bf12"]},
+{id:"T_hrv",c:"Heart",n:"HRV",sh:"heart",ic:()=>SYM.ecg,ids:["hrv100","hrv120","hrv140","hrv160","hrv180"]},
+{id:"T_rhr",c:"Heart",n:"Resting HR",sh:"mon",ic:()=>SYM.ecg,ids:["rhr54","rhr52","rhr50","rhr48","rhr46","rhr44","rhr42","rhr40"]},
+{id:"T_vo2",c:"Heart",n:"VO2 max",sh:"lung",ic:()=>SYM.wind,ids:["vo50","vo55","vo60","vo65","vo70"]}];
+const TRK=Object.fromEntries(TRACKS.map(t=>[t.id,t])),TRK_OF={};TRACKS.forEach(t=>t.ids.forEach(id=>TRK_OF[id]=t));
+// any badge not listed above still gets a track of its own, so nothing can go missing
+BADGES.forEach(b=>{if(!TRK_OF[b.id]){const t={id:"T_"+b.id,c:b.c,n:b.n,sh:"hex",ic:()=>CATS()[b.c],ids:[b.id]};TRACKS.push(t);TRK[t.id]=t;TRK_OF[b.id]=t}});
+function trackState(t){const got=t.ids.filter(id=>(S.ach||{})[id]),top=got.length?BID[t.ids.filter(id=>(S.ach||{})[id]).pop()]:null,next=t.ids.map(id=>BID[id]).find(b=>b&&!(S.ach||{})[b.id])||null;
+return{got:got.length,of:t.ids.length,top,next,ns:next?bState(next):null}}
+
 function bState(b){let v=b.f();if(v==null)return{v:null,met:false,p:0};const met=b.lo?v<=b.g:v>=b.g;const p=b.lo?(met?1:Math.max(0,Math.min(.97,(b.base-v)/(b.base-b.g)))):Math.min(1,v/b.g);return{v,met,p}}
 function checkAch(){const nw=[];S.ach=S.ach||{};for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{})}return nw}
 const xp=()=>Object.keys(S.ach||{}).reduce((a,id)=>a+(BID[id]?TIER[BID[id].t].xp:0),0);
 function lvl(){const x=xp();let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{x,name:LEVELS[i][1],i,next:nx?nx[1]:null,p:nx?(x-LEVELS[i][0])/(nx[0]-LEVELS[i][0]):1,need:nx?nx[0]-x:0}}
 let MID=0;
-function medal(b,earned,size=64){const T=TIER[b.t],id="md"+(MID++),c=earned?T.c:["#d7d9de","#9da1a8"];
+function medal(b,earned,size=64){const T=TIER[b.t],id="md"+(MID++),c=earned?T.c:["#d7d9de","#9da1a8"],T0=TRK_OF[b.id]||{sh:"hex",ic:()=>CATS()[b.c]},sh=SHP[T0.sh]||SHP.hex,ks=T0.sh==="flame"||T0.sh==="drop"||T0.sh==="heart"?1.65:2;
 return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>
-<path d="M50 4 90 27v46L50 96 10 73V27z" fill="url(#${id})"/><path d="M50 13 82 31.5v37L50 87 18 68.5v-37z" fill="#000" fill-opacity=".16"/><path d="M50 4 90 27 50 13 10 27z" fill="#fff" fill-opacity=".28"/>
-<g transform="translate(26 26) scale(2)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${CATS()[b.c]}</g>
+<clipPath id="${id}c"><path d="${sh}"/></clipPath><path d="${sh}" fill="url(#${id})"/><g clip-path="url(#${id}c)"><path d="${sh}" transform="translate(50 52) scale(.8) translate(-50 -50)" fill="#000" fill-opacity=".17"/><ellipse cx="34" cy="14" rx="52" ry="22" fill="#fff" fill-opacity=".2"/></g>
+<g transform="translate(${50-12*ks} ${(T0.sh==="flame"||T0.sh==="drop"?56:T0.sh==="heart"?47:T0.sh==="mon"?46:50)-12*ks}) scale(${ks})" fill="none" stroke="#fff" stroke-width="${(2.1*2/ks).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${T0.ic()}</g>
 ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill="#6b6f76"/><path d="M8.5 13h9v7h-9zM10.5 13v-2.5a2.5 2.5 0 0 1 5 0V13" fill="none" stroke="#fff" stroke-width="2"/></g>`}${b.t==="l"&&earned?`<circle cx="50" cy="50" r="46" fill="none" stroke="url(#${id})" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`:""}</svg>`}
 const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
 function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
 let bcat="All",bopen=null;
 function badgesView(){const L=lvl(),earned=Object.keys(S.ach||{}).filter(id=>BID[id]).length,st=BADGES.map(b=>({b,s:bState(b),e:!!(S.ach||{})[b.id]}));
-const next=st.filter(x=>!x.e&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
+const next=TRACKS.map(t=>{const q=trackState(t);return q.next?{b:q.next,s:q.ns}:null}).filter(x=>x&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
 const list=st.filter(x=>bcat==="All"||x.b.c===bcat);
-app.innerHTML=`<div class="hd"><div><h1>Badges</h1><div class="small">${earned} of ${BADGES.length} earned</div></div></div>
+app.innerHTML=`<div class="hd"><div><h1>Badges</h1><div class="small">${earned} of ${BADGES.length} levels unlocked across ${TRACKS.length} badges</div></div></div>
 <div class="lvcard"><div class="lvtop"><div><div class="small" style="color:#ffffffb3">Athlete level</div><div class="lvname">${L.name}</div></div><div class="lvxp"><span class="num" data-count="${L.x}">${L.x}</span><span class="small" style="color:#ffffffb3">XP</span></div></div>
 <div class="bar lvbar"><i style="width:${Math.round(L.p*100)}%"></i></div><div class="small" style="color:#ffffffb3;margin-top:6px">${L.next?`${L.need} XP to ${L.next}`:"Highest level reached"} · Bronze 10 · Silver 25 · Gold 50 · Platinum 100 · Legendary 250 XP</div></div>
 ${next.length?`<div class="sec">Up next</div><div class="list">${next.map(({b,s})=>`<button class="it" data-bd="${b.id}"><span class="mwrap">${medal(b,false,40)}</span><span><b>${b.n}</b><span class="small">${progTxt(b,s)}</span><span class="bar" style="margin-top:6px"><i style="width:${Math.round(s.p*100)}%"></i></span></span><span class="r">${TIER[b.t].n}</span></button>`).join("")}</div>`:""}
 <div class="seg sm cats">${["All",...Object.keys(CATS())].map(c=>`<button data-bcat="${c}" aria-pressed="${c===bcat}">${c}</button>`).join("")}</div>
-<div class="bgrid">${list.map(({b,s,e})=>`<button class="bcell${e?" got":""}" data-bd="${b.id}">${medal(b,e,62)}<b>${b.n}</b><span class="small">${e?TIER[b.t].n:Math.round(s.p*100)+"%"}</span></button>`).join("")}</div>
-${bopen?badgeSheet(BID[bopen]):""}`}
-function badgeSheet(b){const s=bState(b),e=(S.ach||{})[b.id];return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${b.n}">${medal(b,!!e,120)}<div class="tierpill t-${b.t}">${TIER[b.t].n} · ${TIER[b.t].xp} XP</div><h2>${b.n}</h2><p>${b.d}</p>
-${e?`<div class="earned">✓ Earned ${new Date(e).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}</div>`:`<div class="small">${progTxt(b,s)}</div><div class="bar" style="margin:8px 0 0"><i style="width:${Math.round(s.p*100)}%"></i></div>`}
-<button class="go" data-bclose="1" style="margin-top:16px">Close</button></div>`}
+<div class="bgrid">${TRACKS.filter(t=>bcat==="All"||t.c===bcat).map(t=>{const q=trackState(t),b=q.top||q.next||BID[t.ids[0]];return `<button class="bcell${q.top?" got":""}" data-bd="${t.id}">${medal(b,!!q.top,62)}<b>${t.n}</b><span class="small">${q.top?`${TIER[q.top.t].n} · ${q.got}/${q.of}`:`${Math.round((q.ns?q.ns.p:0)*100)}% to ${TIER[b.t].n}`}</span>${q.got?`<span class="pips">${t.ids.map(i=>`<i${(S.ach||{})[i]?` style="background:${TIER[BID[i].t].c[0]}"`:""}></i>`).join("")}</span>`:""}</button>`}).join("")}</div>
+${bopen?trackSheet(bopen):""}`}
+function trackSheet(id){const t=TRK[id]||TRK_OF[id];if(!t)return"";const q=trackState(t),b=q.top||q.next||BID[t.ids[0]],foc=BID[id]?id:null;
+return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${esc(t.n)}">${medal(b,!!q.top,116)}<div class="tierpill t-${b.t}">${q.top?`${TIER[q.top.t].n} · level ${q.got} of ${q.of}`:`Not unlocked yet · ${q.of} levels`}</div><h2>${esc(t.n)}</h2>
+${q.next?`<p class="small" style="margin:0">Next: <b style="color:var(--ink)">${q.next.n}</b> · ${q.next.d}</p><div class="small" style="margin-top:6px">${progTxt(q.next,q.ns)}</div><div class="bar" style="margin:6px 0 0"><i style="width:${Math.round(q.ns.p*100)}%"></i></div>`:`<div class="earned">✓ Every level unlocked</div>`}
+<div class="ladder">${t.ids.map(i=>{const x=BID[i],e=(S.ach||{})[i],isN=q.next&&q.next.id===i;return `<div class="lrow${e?" got":""}${isN?" nx":""}${foc===i?" foc":""}">${medal(x,!!e,40)}<span><b>${x.n}</b><span class="small">${esc(x.d)}</span></span><span class="r">${e?`<span class="small">✓ ${new Date(e).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"2-digit"})}</span>`:isN?`<span class="small">${Math.round(q.ns.p*100)}%</span>`:`<span class="small">${TIER[x.t].n}</span>`}</span></div>`}).join("")}</div>
+<button class="go" data-bclose="1" style="margin-top:14px">Close</button></div>`}
 function newBadgesHTML(ids){if(!ids||!ids.length)return"";return `<div class="sec">New badge${ids.length>1?"s":""} unlocked 🎉</div><div class="newb">${ids.filter(i=>BID[i]).map((id,i)=>`<button class="nb" data-bd2="${id}">${medal(BID[id],true,72)}<b>${BID[id].n}</b><span class="small">${TIER[BID[id].t].n} · +${TIER[BID[id].t].xp} XP</span></button>`).join("")}</div>`}
 
 // ===== body: weight + body fat from manual entries and Health Connect =====
@@ -900,7 +951,7 @@ if(instant||still)i.style.transition="none";i.style.opacity=1;i.style.width=b.of
 addEventListener("resize",()=>{if(!$("#nav").hidden)navInd(true)});
 function soft(sel){if(still)return;app.querySelectorAll(sel).forEach(e=>e.animate([{opacity:.35,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"}))}
 // badge sheet opens and closes on top of the page: the page itself is never rebuilt, so nothing behind it moves
-function openSheet(id){if(!BID[id])return;bopen=id;app.querySelectorAll(".sheetbg,.sheet").forEach(x=>x.remove());app.insertAdjacentHTML("beforeend",badgeSheet(BID[id]))}
+function openSheet(id){if(!BID[id]&&!TRK[id])return;bopen=id;app.querySelectorAll(".sheetbg,.sheet").forEach(x=>x.remove());app.insertAdjacentHTML("beforeend",trackSheet(id));const f=app.querySelector(".lrow.foc");if(f)f.scrollIntoView({block:"nearest"})}
 function closeSheet(){bopen=null;const els=app.querySelectorAll(".sheet,.sheetbg");if(still){els.forEach(x=>x.remove());return}
 els.forEach(x=>x.style.animation=(x.classList.contains("sheet")?"sheetout":"fadeout")+" .2s ease-in both");setTimeout(()=>els.forEach(x=>x.remove()),190)}
 // re-render the same screen in place: keep scroll positions and don't replay entrance effects
