@@ -314,7 +314,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S={plan:clone(DEF),sessions:[],bw:[],set:{sound:1,vib:1}},R=null,col=null,view="home",pick=null,exd=null;
 try{const l=JSON.parse(localStorage.getItem("cali3")||"null");if(l&&l.plan)S={...S,...l}}catch(e){}
 try{R=JSON.parse(localStorage.getItem("cali3_run")||"null")}catch(e){}
-S.bw=S.bw||[];S.bf=S.bf||[];S.ach=S.ach||{};S.set=S.set||{sound:1,vib:1};S.sk=S.sk||{handstand:0,muscleup:0,frontlever:0,pistol:0,lsit:0};S.skm=S.skm||{};S.prog=S.prog||{start:mondayOf(Date.now())};
+S.bw=S.bw||[];S.bf=S.bf||[];S.vo2=S.vo2||[];S.ach=S.ach||{};S.set=S.set||{sound:1,vib:1};S.sk=S.sk||{handstand:0,muscleup:0,frontlever:0,pistol:0,lsit:0};S.skm=S.skm||{};S.prog=S.prog||{start:mondayOf(Date.now())};
 let UNDO=[];try{UNDO=JSON.parse(localStorage.getItem("cali3_undo")||"[]")}catch(e){}
 const saveU=()=>{try{localStorage.setItem("cali3_undo",JSON.stringify(UNDO))}catch(e){}};
 function migrate(){let ch=false;if(!(S.plan.v>=2)){S.plan.days.push.stretch=clone(UPPER);S.plan.days.pull.stretch=clone(UPPER);S.plan.v=2;ch=true}
@@ -371,6 +371,7 @@ const totHours=()=>S.sessions.reduce((a,s)=>a+(s.end-s.start),0)/3.6e6;
 const nWorkouts=()=>S.sessions.filter(s=>isWorkout(s)||Object.keys(s.skills||{}).length).length;
 const nTests=()=>S.sessions.filter(s=>s.mode==="test").length;
 function goalWeeks(){const g=S.plan.sched.filter(x=>x!=="rest").length,m={};workDays().forEach(k=>{const w=mondayOf(kts(k));(m[w]=m[w]||new Set()).add(k)});return Object.values(m).filter(x=>x.size>=g).length}
+const maxVO2=()=>{const a=(S.vo2||[]).map(x=>x.v).filter(v=>v>0);return a.length?Math.max(...a):null};
 const lowBF=()=>{const a=bodySeries("bf");return a.length?Math.min(...a.map(x=>x.v)):null};
 const bodyCount=()=>bodySeries("w").length+bodySeries("bf").length;
 // [id, category, tier, name, description, value(), target, unit, lowerIsBetter]
@@ -465,7 +466,12 @@ B("rhr48","Heart","s","Resting 48","Reach a resting heart rate of 48 bpm or lowe
 B("rhr46","Heart","g","Resting 46","Reach a resting heart rate of 46 bpm or lower (WHOOP)",()=>minRHR(),46,"bpm",true,70),
 B("rhr44","Heart","g","Athlete heart 44","Reach a resting heart rate of 44 bpm or lower (WHOOP)",()=>minRHR(),44,"bpm",true,70),
 B("rhr42","Heart","p","Resting 42","Reach a resting heart rate of 42 bpm or lower (WHOOP)",()=>minRHR(),42,"bpm",true,70),
-B("rhr40","Heart","l","Engine 40","Reach a resting heart rate of 40 bpm or lower (WHOOP)",()=>minRHR(),40,"bpm",true,70)];
+B("rhr40","Heart","l","Engine 40","Reach a resting heart rate of 40 bpm or lower (WHOOP)",()=>minRHR(),40,"bpm",true,70),
+B("vo50","Heart","b","VO2 max 50","Reach a VO2 max of 50 (WHOOP estimate)",maxVO2,50,"vo2"),
+B("vo55","Heart","s","VO2 max 55","Reach a VO2 max of 55 (WHOOP estimate)",maxVO2,55,"vo2"),
+B("vo60","Heart","g","VO2 max 60","Reach a VO2 max of 60 (WHOOP estimate)",maxVO2,60,"vo2"),
+B("vo65","Heart","p","VO2 max 65","Reach a VO2 max of 65 (WHOOP estimate)",maxVO2,65,"vo2"),
+B("vo70","Heart","l","VO2 max 70","Reach a VO2 max of 70: elite endurance (WHOOP estimate)",maxVO2,70,"vo2")];
 const BID=Object.fromEntries(BADGES.map(b=>[b.id,b]));
 function bState(b){let v=b.f();if(v==null)return{v:null,met:false,p:0};const met=b.lo?v<=b.g:v>=b.g;const p=b.lo?(met?1:Math.max(0,Math.min(.97,(b.base-v)/(b.base-b.g)))):Math.min(1,v/b.g);return{v,met,p}}
 function checkAch(){const nw=[];S.ach=S.ach||{};for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{})}return nw}
@@ -478,7 +484,7 @@ return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}
 <g transform="translate(26 26) scale(2)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${CATS()[b.c]}</g>
 ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill="#6b6f76"/><path d="M8.5 13h9v7h-9zM10.5 13v-2.5a2.5 2.5 0 0 1 5 0V13" fill="none" stroke="#fff" stroke-width="2"/></g>`}${b.t==="l"&&earned?`<circle cx="50" cy="50" r="46" fill="none" stroke="url(#${id})" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`:""}</svg>`}
 const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
-function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
+function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
 let bcat="All",bopen=null;
 function badgesView(){const L=lvl(),earned=Object.keys(S.ach||{}).filter(id=>BID[id]).length,st=BADGES.map(b=>({b,s:bState(b),e:!!(S.ach||{})[b.id]}));
 const next=st.filter(x=>!x.e&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
@@ -1090,12 +1096,12 @@ ${tile("Skin temp",last("skin"),"°C",a("skin"),"none",1)}${tile("Day strain",la
 <div class="small" style="margin-top:14px">HRV (ms)</div><div class="fig2" style="min-height:150px"><svg id="hc1"></svg></div>
 <div class="small" style="margin-top:8px">Resting heart rate (bpm)</div><div class="fig2" style="min-height:150px"><svg id="hc2"></svg></div>
 <div class="small" style="margin-top:8px">Sleep (hours)</div><div class="fig2" style="min-height:150px"><svg id="hc3"></svg></div></div>`}
-h+=`<div class="sec">Body</div><div class="hgrid">${tile("Weight",lw?lw.v:null,"kg",wA,"none",1)}${tile("Body fat",lb?lb.v:null,"%",bA,"down",1)}</div>`;
+h+=`<div class="sec">Body</div><div class="hgrid">${tile("Weight",lw?lw.v:null,"kg",wA,"none",1)}${tile("Body fat",lb?lb.v:null,"%",bA,"down",1)}</div>`+vo2HTML();
 if(con||Object.keys(WH.days).length)h+=`<details class="blk" data-o="rvt"${op("rvt")}><summary><span class="bn">${ico("up",15)}</span><span class="bt"><b>Recovery vs your training</b><span class="small">How your workouts affect next-morning recovery</span></span><span class="chev">›</span></summary><div style="padding:0 14px 14px">${recoveryReport()}</div></details>`;
 const wo=(WH.wo||[]).slice(-6).reverse();
 if(wo.length)h+=`<div class="sec">WHOOP activities</div><div class="list">${wo.map(w=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(w.sp.replace(/[-_]/g," ").replace(/\b\w/g,c=>c.toUpperCase()))}</b><span class="small">${dshort(w.s)} · ${Math.max(1,Math.round((w.e-w.s)/60000))} min${w.ahr?` · avg ${w.ahr} bpm`:""}</span></span><span class="r">${w.st!=null?`Strain <b style="display:inline;color:var(--ink)">${w.st}</b>`:""}</span></div>`).join("")}</div>`;
 app.innerHTML=h;
-charts=[{el:"#hc1",series:[{c:"#c8ff3e",p:whSeries("hrv",hRange)}],zero:false},{el:"#hc2",series:[{c:"#ff7a9a",p:whSeries("rhr",hRange)}],zero:false},{el:"#hc3",series:[{c:"#7b9cff",p:whSeries("slp",hRange)}],zero:false}];drawCharts()}
+charts=[{el:"#hc4",series:[{c:"#c8ff3e",p:(S.vo2||[]).slice().sort((a,b)=>a.t-b.t)}],zero:false},{el:"#hc1",series:[{c:"#c8ff3e",p:whSeries("hrv",hRange)}],zero:false},{el:"#hc2",series:[{c:"#ff7a9a",p:whSeries("rhr",hRange)}],zero:false},{el:"#hc3",series:[{c:"#7b9cff",p:whSeries("slp",hRange)}],zero:false}];drawCharts()}
 
 // ===== recovery vs training: what your workouts do to next-morning recovery =====
 function pearson(xs,ys){const n=xs.length;if(n<3)return null;const mx=avg(xs),my=avg(ys);let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=xs[i]-mx,dy=ys[i]-my;a+=dx*dy;b+=dx*dx;c+=dy*dy}return b&&c?a/Math.sqrt(b*c):null}
@@ -1157,8 +1163,9 @@ if(W.rec!=null||W.slp!=null)h+=`<div class="sec">Recovery (WHOOP)</div><div clas
 <div class="card kpi"><div class="num">${W.hrv==null?"–":Math.round(W.hrv)}<span style="font-size:18px;color:var(--mut)"> ms</span></div><div class="lab">Avg HRV</div>${dl(W.hrv,P.hrv)}</div>
 <div class="card kpi"><div class="num">${W.rhr==null?"–":Math.round(W.rhr)}<span style="font-size:18px;color:var(--mut)"> bpm</span></div><div class="lab">Avg resting HR</div>${dl(W.rhr,P.rhr,0,"down")}</div>
 <div class="card kpi"><div class="num">${W.slp==null?"–":r1(W.slp)}<span style="font-size:18px;color:var(--mut)"> h</span></div><div class="lab">Avg sleep</div>${dl(W.slp,P.slp,1)}</div></div>`;
-if(w1!=null||f1!=null)h+=`<div class="sec">Body</div><div class="kpis"><div class="card kpi"><div class="num">${w1==null?"–":w1.toFixed(1)}<span style="font-size:18px;color:var(--mut)"> kg</span></div><div class="lab">Weight${w0!=null&&w1!=null&&w0!==w1?` · ${w1-w0>0?"+":""}${(w1-w0).toFixed(1)} this week`:""}</div></div>
-<div class="card kpi"><div class="num">${f1==null?"–":f1.toFixed(1)}<span style="font-size:18px;color:var(--mut)"> %</span></div><div class="lab">Body fat${f0!=null&&f1!=null&&f0!==f1?` · ${f1-f0>0?"+":""}${(f1-f0).toFixed(1)} this week`:""}</div></div></div>`;
+const vo=(S.vo2||[]).slice().sort((a,b)=>a.t-b.t),vo1=at(vo,W.end),vo0=at(vo,W.mon);
+if(w1!=null||f1!=null||vo1!=null)h+=`<div class="sec">Body</div><div class="kpis">${vo1!=null?`<div class="card kpi"><div class="num">${vo1}</div><div class="lab">VO2 max${vo0!=null&&vo0!==vo1?` · ${vo1-vo0>0?"+":""}${Math.round((vo1-vo0)*10)/10} this week`:""}</div></div>`:""}${w1!=null?`<div class="card kpi"><div class="num">${w1==null?"–":w1.toFixed(1)}<span style="font-size:18px;color:var(--mut)"> kg</span></div><div class="lab">Weight${w0!=null&&w1!=null&&w0!==w1?` · ${w1-w0>0?"+":""}${(w1-w0).toFixed(1)} this week`:""}</div></div>
+`:""}${f1!=null?`<div class="card kpi"><div class="num">${f1==null?"–":f1.toFixed(1)}<span style="font-size:18px;color:var(--mut)"> %</span></div><div class="lab">Body fat${f0!=null&&f1!=null&&f0!==f1?` · ${f1-f0>0?"+":""}${(f1-f0).toFixed(1)} this week`:""}</div></div>`:""}</div>`;
 h+=`<div class="sec">Sessions</div>${W.ss.length?`<div class="list">${W.ss.map(s=>`<button class="it" data-ses="${s.id}" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(s.name)}</b><span class="small">${dshort(s.start)} · ${Math.max(1,Math.round((s.end-s.start)/60000))} min · ${Object.values(s.sets).flat().length} sets</span></span><span class="r">›</span></button>`).join("")}</div>`:`<p class="small">No sessions this week.</p>`}
 <button class="go" id="cprep" style="margin-top:14px;min-height:48px">Copy report for WHOOP</button>`;
 app.innerHTML=h}
@@ -1195,7 +1202,18 @@ app.insertAdjacentHTML("beforeend",`<div class="sheetbg" data-bclose="1"></div><
 <div class="cseg"><button data-csp="Running" aria-pressed="true">🏃 Run</button><button data-csp="Soccer" aria-pressed="false">⚽ Soccer</button></div>
 <label class="small" for="cmin">How many minutes?</label><input id="cmin" inputmode="numeric" value="30" style="text-align:center;font-size:20px;max-width:160px;margin:4px auto 0;display:block">
 <button class="go" id="csave" style="margin-top:16px">Save</button><button class="ghost" data-bclose="1" style="width:100%;margin-top:6px">Cancel</button></div>`)}
+function vo2HTML(){const a=(S.vo2||[]).slice().sort((x,y)=>x.t-y.t),l=a[a.length-1],p=a[a.length-2],due=!l||Date.now()-l.t>6.5*864e5;
+const d=l&&p?Math.round((l.v-p.v)*10)/10:null;
+return `<div class="sec">VO2 max <span class="small">from WHOOP, weekly</span></div><div class="card"${due&&l?' style="border-color:#c8ff3e55"':""}>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><div><div class="num" style="font-size:40px">${l?l.v:"–"}<span class="small" style="font-family:inherit;letter-spacing:0;margin-left:4px">ml/kg/min</span></div>
+<div class="small">${l?`Logged ${dshort(l.t)}${d?` · <span style="color:${d>0?"#2fe37a":"#ff7a7a"}">${d>0?"▲":"▼"} ${Math.abs(d)}</span> since last time`:""}`:"Not logged yet"}</div></div>${l?`<span class="lvl">${l.v>=70?"Elite":l.v>=60?"Excellent":l.v>=50?"Very good":l.v>=42?"Good":"Building"}</span>`:""}</div>
+${due?`<p class="small" style="margin:10px 0 0;color:var(--red)">${l?"A week has passed: add this week's VO2 max from the WHOOP app.":"Copy your VO2 max from the WHOOP app. WHOOP updates it once a week."}</p>`:""}
+<div class="row" style="margin-top:10px"><input id="vo2in" inputmode="decimal" placeholder="VO2 max, e.g. 48.5" aria-label="VO2 max"><button class="go" id="vo2add" style="flex:0 0 80px;min-height:44px">Add</button></div>
+${a.length>1?`<div class="fig2" style="min-height:150px;margin-top:10px"><svg id="hc4"></svg></div>`:""}</div>`}
 function hClick(b,id){
+if(id==="vo2add"){const v=parseFloat((($("#vo2in")||{}).value||"").replace(",","."));if(!(v>=15&&v<=95))return toast("Enter your VO2 max (between 15 and 95)"),true;
+S.vo2=S.vo2||[];S.vo2.push({t:Date.now(),v:Math.round(v*10)/10});saveL();if(col)col.doc("vo2").set({vo2:S.vo2}).catch(()=>{});const nw=checkAch();
+toast(nw.length?"New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅":"VO2 max saved ✓");quiet(render);return true}
 if(id==="logcardio"){cardioSheet();return true}
 if(b.dataset.csp){app.querySelectorAll("[data-csp]").forEach(x=>x.setAttribute("aria-pressed",x===b));const m=$("#cmin");if(m&&!m._ed)m.value=b.dataset.csp==="Soccer"?60:30;return true}
 if(id==="csave"){const sp=(app.querySelector("[data-csp][aria-pressed=true]")||{}).dataset?.csp||"Running",min=parseInt(($("#cmin")||{}).value);
@@ -1240,9 +1258,9 @@ addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 function mergeSnap(snap,upload){const m=new Map(S.sessions.map(s=>[s.id,s])),seen=new Set();let hasPlan=false,hasBw=false,hasSk=false;
 snap.docs.forEach(d=>{const v=d.data();if(!v)return;
-if(v.plan){hasPlan=true;S.plan=clone(v.plan);if(v.set)S.set={...S.set,...v.set};if(v.prog)S.prog=clone(v.prog)}else if(v.ach){S.ach={...v.ach,...(S.ach||{})}}else if(v.bf){S.bf=clone(v.bf)}else if(v.sk){hasSk=true;S.sk={...S.sk,...v.sk};S.skm=clone(v.skm||{})}else if(v.bw){hasBw=true;S.bw=clone(v.bw)}else if(v.k&&v.sets){seen.add(v.id);m.set(v.id,clone(v))}});
+if(v.plan){hasPlan=true;S.plan=clone(v.plan);if(v.set)S.set={...S.set,...v.set};if(v.prog)S.prog=clone(v.prog)}else if(v.ach){S.ach={...v.ach,...(S.ach||{})}}else if(v.bf){S.bf=clone(v.bf)}else if(v.vo2){S.vo2=clone(v.vo2)}else if(v.sk){hasSk=true;S.sk={...S.sk,...v.sk};S.skm=clone(v.skm||{})}else if(v.bw){hasBw=true;S.bw=clone(v.bw)}else if(v.k&&v.sets){seen.add(v.id);m.set(v.id,clone(v))}});
 S.sessions=[...m.values()].sort((a,b)=>a.start-b.start);
-if(upload&&col){if(!hasPlan)col.doc("plan").set({plan:S.plan,set:S.set,prog:S.prog}).catch(()=>{});if(!hasSk)putSk();if(Object.keys(S.ach||{}).length)col.doc("ach").set({ach:S.ach}).catch(()=>{});if(S.bf.length)col.doc("bf").set({bf:S.bf}).catch(()=>{});if(!hasBw&&S.bw.length)putBw();S.sessions.filter(s=>!seen.has(s.id)).forEach(putSes)}
+if(upload&&col){if(!hasPlan)col.doc("plan").set({plan:S.plan,set:S.set,prog:S.prog}).catch(()=>{});if(!hasSk)putSk();if(Object.keys(S.ach||{}).length)col.doc("ach").set({ach:S.ach}).catch(()=>{});if(S.bf.length)col.doc("bf").set({bf:S.bf}).catch(()=>{});if((S.vo2||[]).length)col.doc("vo2").set({vo2:S.vo2}).catch(()=>{});if(!hasBw&&S.bw.length)putBw();S.sessions.filter(s=>!seen.has(s.id)).forEach(putSes)}
 if(migrate())savePlan();else saveL();if(view!=="run"&&view!=="plan")render()}
 if(IN_CLAUDE)(async()=>{try{const db=await claude.use("db"),user=await claude.use("user");if(!db||!user)return;
 const id=await user.id();col=db.collection("data/users/"+id);mergeSnap(await col.get(),false)}catch(e){}})();
