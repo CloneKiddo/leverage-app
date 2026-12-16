@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leverage · WHOOP</title>
+<style>body{margin:0;background:#0c0a1a;color:#f4f3ff;font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:0 24px}p{color:#c9c6e2}a{display:inline-block;color:#10120a;background:#c8ff3e;padding:12px 22px;border-radius:14px;text-decoration:none;font-weight:600;margin-top:8px}</style></head>
+<body><div><h2 id="t">Connecting WHOOP…</h2><p id="m">One moment, taking you back to Leverage.</p><a id="b" href="./" hidden>Back to Leverage</a></div>
+<script>
+// WHOOP sends the sign-in result here. Inside the Leverage Android app this page hands it to the app and returns.
+(function(){
+  var q=new URLSearchParams(location.search),A=window.AndroidApp,home=location.pathname.replace(/whoop-callback(\.html)?\/?$/,"");
+  function show(t,m){document.getElementById("t").textContent=t;document.getElementById("m").textContent=m;var b=document.getElementById("b");b.hidden=false;b.href=home}
+  if(!q.get("code")&&!q.get("error")){show("Back to Leverage","Open Leverage to continue.");return}
+  if(A&&typeof A.whoopCode==="function"){A.whoopCode(location.href);location.replace(home);return}
+  if(A&&!sessionStorage.getItem("whtry")){sessionStorage.setItem("whtry","1");q.set("r","1");location.replace(location.origin+home+"whoop-callback?"+q.toString());return}
+  sessionStorage.removeItem("whtry");
+  show("Almost there","Install the newest Leverage app, then tap Connect WHOOP again in Plan → Settings & sync.");
+})();
+</script></body></html>
