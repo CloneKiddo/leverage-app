@@ -306,7 +306,7 @@ ex:[["Bodyweight squats","r","20",30,1],["Bulgarian split squats (per leg)","r",
 rest:{name:"Rest · full body stretch",stretch:[["Child's pose","t",45,"Arms long, breathe into your back"],["Cobra","t",30,"Hips down, shoulders relaxed"],["Pigeon pose","t",90,"45s per side, switch at the beep"],["Seated hamstring stretch","t",60,"Long back, reach for your toes"],["Couch stretch","t",90,"45s per side, switch at the beep, squeeze glute"],["Doorway chest stretch","t",45,"Elbows at shoulder height, step through"],["Lat stretch on bar or wall","t",60,"30s per side, switch at the beep"],["Neck stretch","t",60,"30s per side, switch at the beep, gentle"]],ex:[]},
 full:{name:"Quick full body",stretch:[["Arm circles","t",40,"20s forward, switch at the beep, 20s backward"],["T-spine rotations","t",60,"30s per side, switch at the beep"],["Wrist surfing","t",30,"Both directions"],["Deep squat hold","t",30,"Heels down, chest up"]],
 ex:[["Pull-ups","r","8,8,8",60,0],["Parallel bar dips","r","10,10,10",60,0],["Australian rows","r","12,12",45,0],["Pike push-ups","r","8,8",45,0],["Push-ups","r","15,15",45,0],["Hanging knee raises","r","12,12",30,0],["Jump squats","r","12,12",30,0]]}},
-xtra:[{sk:["handstand"]},{sk:["muscleup"]},{sk:["pistol","lsit"],fin:{t:"emom",m:8,x:"10 jump squats + 5 burpees"}},{sk:[]},{sk:["handstand"]},{sk:["frontlever"],fin:{t:"amrap",m:8,x:"5 pull-ups · 10 push-ups · 15 squats"}},{sk:[]}]};
+xtra:[{sk:["handstand"]},{sk:["muscleup"]},{sk:["pistol","lsit"],fin:{t:"emom",m:8,x:"10 jump squats + 5 burpees"}},{sk:[]},{sk:["handstand","planche"]},{sk:["frontlever"],fin:{t:"amrap",m:8,x:"5 pull-ups · 10 push-ups · 15 squats"}},{sk:[]}]};
 // form tips per movement
 const TIPS={pushup:["Hands under shoulders, body in one straight line","Lower until chest nearly touches the floor","Elbows about 45° from your body, push the floor away"],kneepush:["Knees down, hips in line with shoulders","Chest to the floor, elbows 45°","Push back up without letting hips sag"],plank:["Elbows under shoulders","Squeeze glutes and abs, ribs down","Breathe slowly, don't let hips drop or pike"],hang:["Full grip, arms straight","Active hang: pull shoulders down away from ears","Keep legs together, no swinging"],pullup:["Start from a dead hang","Pull elbows down until chin is over the bar","Lower slowly all the way, no kipping"],row:["Body straight from heels to head","Pull the bar to your lower chest","Squeeze shoulder blades, lower with control"],kneeraise:["Hang with shoulders engaged","Bring knees up to chest without swinging","Lower slowly"],squat:["Feet shoulder-width, toes slightly out","Sit down and back, chest up","Knees follow toes, drive up through heels"],jumpsquat:["Squat to parallel","Explode up, arms swing","Land softly and go straight into the next rep"],lunge:["Rear foot on bench, front foot far forward","Drop the back knee straight down","Push through the front heel"],wallsit:["Back flat on the wall","Thighs parallel to the floor, knees at 90°","Hold and breathe"],deepsquat:["Heels flat, feet a bit wider","Chest up, elbows press knees out","Relax into the bottom"],bridge:["Lie on your back, feet close to hips","Drive hips up, squeeze glutes at the top","Lower slowly"],calf:["Stand tall on the edge of a step","Rise as high as you can on your toes","Lower slowly below the step"],legswing:["Hold a wall for balance","Swing the leg freely, getting bigger","Stay tall, don't twist"],catcow:["On hands and knees","Round your back up, then let it sink","Move with your breath"],child:["Knees wide, hips to heels","Reach arms long","Breathe deeply into your back"],arms:["Stand tall, arms out","Make controlled circles or swings","Gradually make the movement bigger"],stand:["Move slowly and in control","Stay within a comfortable range","Breathe"]};
 const DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],KEYS=["push","pull","legs","full","rest"];
@@ -317,6 +317,7 @@ const SKILLS=[
 {id:"muscleup",name:"Muscle-up",u:"r",how:["Pull explosively: aim to bring the bar to your lower chest","Lean over the bar fast at the top, elbows come forward","Finish with a straight-bar dip, then lower with control"],st:[["Explosive pull-ups (bar to chest)",5],["Chest-to-bar pull-ups",8],["Straight bar dips",10],["Muscle-up negatives (5 s down)",3],["Band-assisted muscle-ups",3],["Strict muscle-up",1],["Strict muscle-ups",3],["Strict muscle-ups",5]]},
 {id:"frontlever",name:"Front lever",u:"t",how:["Arms straight, pull the bar down towards your hips","Keep your back flat and hips level with your shoulders","Hold with control; stop when your hips start to drop"],st:[["Tuck front lever",10],["Tuck front lever",20],["Advanced tuck front lever",10],["Advanced tuck front lever",20],["One-leg front lever",10],["Straddle front lever",5],["Full front lever",3]]},
 {id:"pistol",name:"Pistol squat",u:"r",how:["Free leg straight in front, heel of the working leg flat","Sit down slowly as deep as you can, arms forward","Drive up through the heel without the knee caving in"],st:[["Box pistol squats (per leg)",8],["Assisted pistol squats (per leg)",8],["Pistol squat (per leg)",1],["Pistol squats (per leg)",5],["Pistol squats (per leg)",10]]},
+{id:"planche",name:"Planche",u:"t",how:["Arms locked straight, hands turned slightly out, lean your shoulders far past your hands","Push the floor away and round your upper back (protract), squeeze glutes and core","Build up slowly: wrists, elbows and shoulders need months to adapt"],st:[["Planche lean",20],["Planche lean",40],["Frog stand",30],["Tuck planche",5],["Tuck planche",15],["Advanced tuck planche",10],["Straddle planche",5],["Full planche",3],["Full planche",10]]},
 {id:"lsit",name:"L-sit",u:"t",how:["Hands on parallettes, floor or bars, arms locked","Push shoulders down, lift your hips off the floor","Legs straight and together, toes pointed"],st:[["Tuck L-sit",15],["Tuck L-sit",30],["One-leg L-sit",15],["L-sit",10],["L-sit",20],["L-sit",30]]}];
 const SK=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const TESTS=[["Max push-ups","r"],["Max pull-ups","r"],["Max dips","r"],["Max hollow body hold","t"],["Max dead hang","t"]];
@@ -331,12 +332,13 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let S={plan:clone(DEF),sessions:[],bw:[],set:{sound:1,vib:1}},R=null,col=null,view="home",pick=null,exd=null;
 try{const l=JSON.parse(localStorage.getItem("cali3")||"null");if(l&&l.plan)S={...S,...l}}catch(e){}
 try{R=JSON.parse(localStorage.getItem("cali3_run")||"null")}catch(e){}
-S.bw=S.bw||[];S.bf=S.bf||[];S.vo2=S.vo2||[];S.ach=S.ach||{};S.set=S.set||{sound:1,vib:1};S.sk=S.sk||{handstand:0,muscleup:0,frontlever:0,pistol:0,lsit:0};S.skm=S.skm||{};S.prog=S.prog||{start:mondayOf(Date.now())};
+S.bw=S.bw||[];S.bf=S.bf||[];S.vo2=S.vo2||[];S.ach=S.ach||{};S.set=S.set||{sound:1,vib:1};S.sk=S.sk||{handstand:0,muscleup:0,frontlever:0,pistol:0,lsit:0,planche:0};S.skm=S.skm||{};S.prog=S.prog||{start:mondayOf(Date.now())};
 let UNDO=[];try{UNDO=JSON.parse(localStorage.getItem("cali3_undo")||"[]")}catch(e){}
 const saveU=()=>{try{localStorage.setItem("cali3_undo",JSON.stringify(UNDO))}catch(e){}};
 function migrate(){let ch=false;if(!(S.plan.v>=2)){S.plan.days.push.stretch=clone(UPPER);S.plan.days.pull.stretch=clone(UPPER);S.plan.v=2;ch=true}
 if(S.plan.v<3){try{UNDO.push({label:"Program update",plan:clone(S.plan),ses:null});saveU()}catch(e){}["push","pull","legs"].forEach(k=>{S.plan.days[k].ex=clone(DEF.days[k].ex)});S.plan.days.full=clone(DEF.days.full);S.plan.xtra=clone(DEF.xtra);S.plan.v=3;ch=true}
-if(!S.plan.days.full)S.plan.days.full=clone(DEF.days.full);if(!S.plan.xtra)S.plan.xtra=clone(DEF.xtra);return ch}
+if(!S.plan.days.full)S.plan.days.full=clone(DEF.days.full);if(!S.plan.xtra)S.plan.xtra=clone(DEF.xtra);
+if(!(S.plan.v>=4)){if(!S.plan.xtra.some(x=>(x.sk||[]).includes("planche"))){const f=S.plan.xtra[4]||(S.plan.xtra[4]={sk:[]});f.sk=[...(f.sk||[]),"planche"]}S.plan.v=4;ch=true}return ch}
 const saveL=()=>{try{localStorage.setItem("cali3",JSON.stringify(S));localStorage.setItem("cali3_run",JSON.stringify(R))}catch(e){}};
 let pT=null;const savePlan=()=>{saveL();clearTimeout(pT);pT=setTimeout(()=>{if(col)col.doc("plan").set({plan:S.plan,set:S.set,prog:S.prog}).catch(()=>{})},800)};
 if(migrate())saveL();
@@ -398,6 +400,9 @@ for(let w=0;w<6;w++){const a=st+w*7*DAYMS,b=a+7*DAYMS,c=Math.min(g,days.filter(t
 return{n,pct:Math.round(done/(g*6)*100),done,total:g*6,goal:g,weeks,start:st}}
 const bestCycleScore=()=>{const cur=cyc().n;let b=null;for(let n=1;n<=cur;n++){const x=cycleScore(n);if(x&&x.done&&(b==null||x.pct>b))b=x.pct}return b};
 function goalWeeks(){const g=S.plan.sched.filter(x=>x!=="rest").length,m={};workDays().forEach(k=>{const w=mondayOf(kts(k));(m[w]=m[w]||new Set()).add(k)});return Object.values(m).filter(x=>x.size>=g).length}
+// total seconds held in a hold that matches (sets and skill practice), e.g. all straddle + full planche time
+function totHold(re){let t=0;for(const s of S.sessions){for(const n in (s.sets||{}))if(((s.types||{})[n]==="t")&&re.test(n.toLowerCase()))for(const x of s.sets[n])t+=x||0;
+for(const id in (s.skills||{})){const n=((s.skn||{})[id]||"").toLowerCase();if(SK[id]&&SK[id].u==="t"&&re.test(n))for(const x of s.skills[id])t+=x||0}}return t}
 const maxVO2=()=>{const a=(S.vo2||[]).map(x=>x.v).filter(v=>v>0);return a.length?Math.max(...a):null};
 const lowBF=()=>{const a=bodySeries("bf");return a.length?Math.min(...a.map(x=>x.v)):null};
 const bodyCount=()=>bodySeries("w").length+bodySeries("bf").length;
@@ -421,6 +426,17 @@ B("gw40","Consistency","p","Perfect year","Hit your weekly goal in 40 weeks",goa
 B("t1","Consistency","s","Cycle complete","Finish your first test day",nTests,1),
 B("t4","Consistency","g","Half a year strong","Finish 4 test days",nTests,4),
 B("t8","Consistency","p","Year of strength","Finish 8 test days",nTests,8),
+B("pla1","Skills","b","Planche lean","Hold a planche lean for 40 seconds",h(/^planche lean/),40,"s"),
+B("pla2","Skills","s","Frog stand","Hold a frog stand for 30 seconds",h(/^frog stand/),30,"s"),
+B("pla3","Skills","g","Tuck planche","Hold a tuck planche for 10 seconds",h(/^tuck planche/),10,"s"),
+B("pla4","Skills","g","Advanced tuck planche","Hold an advanced tuck planche for 10 seconds",h(/^advanced tuck planche/),10,"s"),
+B("pla5","Skills","p","Straddle planche","Hold a straddle planche for 5 seconds",h(/^straddle planche/),5,"s"),
+B("pla6","Skills","p","Full planche","Hold a full planche for 3 seconds",h(/^full planche/),3,"s"),
+B("pla7","Skills","l","10 minutes of planche","Spend 10 minutes in total in a straddle or full planche, all holds added up",()=>totHold(/^(straddle|full) planche/),600,"tmin"),
+B("ppu1","Skills","g","Tuck planche push-ups","5 tuck planche push-ups in one set",r(/^tuck planche push-ups/),5,"reps"),
+B("ppu2","Skills","p","Advanced tuck planche push-ups","5 advanced tuck planche push-ups in one set",r(/^advanced tuck planche push-ups/),5,"reps"),
+B("ppu3","Skills","p","Straddle planche push-ups","3 straddle planche push-ups in one set",r(/^straddle planche push-ups/),3,"reps"),
+B("ppu4","Skills","l","Full planche push-up","A full planche push-up",r(/^full planche push-ups?/),1,"reps"),
 B("cs30","Consistency","b","Cycle score 30%","Train 30% of the planned days in one 6-week cycle",bestCycleScore,30,"cyc"),
 B("cs50","Consistency","s","Cycle score 50%","Train half of the planned days in one 6-week cycle",bestCycleScore,50,"cyc"),
 B("cs70","Consistency","g","Cycle score 70%","Train 70% of the planned days in one 6-week cycle",bestCycleScore,70,"cyc"),
@@ -522,7 +538,7 @@ cal:"M20 12h60a12 12 0 0 1 12 12v58a12 12 0 0 1-12 12H20A12 12 0 0 1 8 82V24a12 
 plate:SEAL(10,47,42),star:SEAL(8,48,36),oct:POLY(8,47,Math.PI/8),lung:"M50 6c6 0 9 4 9 10v6c14-6 31 2 33 22 2 21-3 40-18 47-10 4-19-1-22-11-1-4-2-9-2-14 0 5-1 10-2 14-3 10-12 15-22 11C11 84 6 65 8 44c2-20 19-28 33-22v-6c0-6 3-10 9-10z",
 pill:"M30 8h40a22 22 0 0 1 22 22v40a22 22 0 0 1-22 22H30A22 22 0 0 1 8 70V30A22 22 0 0 1 30 8z",
 sun:SEAL(16,48,43),mon:"M14 14h72a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60l5 12H35l5-12H14A10 10 0 0 1 4 68V24a10 10 0 0 1 10-10z"};
-const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M8 17h8"/>',tree:'<path d="M12 21v-5M12 3 7 9h3l-4 5h12l-4-5h3z"/>',
+const SYM={ecg:'<path d="M2 12h5l2-5 3 10 2.5-7 1.5 2H22"/>',wind:'<path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h6"/>',cal:'<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4M9 15l2 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0M12 17l4-5M8 17h8"/>',tree:'<path d="M12 21v-5M12 3 7 9h3l-4 5h12l-4-5h3z"/>',planche:'<path d="M4 12h11l4-1M8 12v6M6 18h4"/><circle cx="20.5" cy="10.5" r="1.6"/>',ppu:'<path d="M4 10h11l4-1M8 10l-2 4 2 4M5 18h4M12 17v3M10.5 18.5 12 20l1.5-1.5"/><circle cx="20.5" cy="8.5" r="1.6"/>',
 cyc:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/>',drop:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>',grip:'<path d="M4 5h16M8 5v6a4 4 0 0 0 8 0V5M12 15v5"/>',
 hs:'<path d="M12 21v-4M12 13a2 2 0 1 0 0-.1M8 3l4 6 4-6M12 9v4"/>',lever:'<path d="M3 4h18M7 4v5M17 4v5M7 9h10"/><circle cx="5" cy="9" r="2"/>',dip:'<path d="M4 21V10M20 21V10M2 10h4M18 10h4M12 3a2 2 0 1 0 0 .1M12 7v6M8 11l4 4 4-4"/>',
 squat:'<path d="M12 4a2 2 0 1 0 0 .1M12 7v6l-4 3v4M12 13l4 3v4M8 10h8"/>',nordic:'<path d="M4 20h16M6 20l3-8 8-6"/><circle cx="18" cy="5" r="2"/>',scale:'<path d="M12 4a2 2 0 1 0 0 .1M5 21l2-9h10l2 9M9 16h6"/>'};
@@ -546,6 +562,8 @@ const TRACKS=[
 {id:"T_grip",c:"Core",n:"Grip",sh:"circle",ic:()=>SYM.grip,ids:["hang60","hang120"]},
 {id:"T_hs",c:"Skills",n:"Handstand",sh:"star",ic:()=>SYM.hs,ids:["hsw60","hs5","hs30","hs60"]},
 {id:"T_fl",c:"Skills",n:"Front lever",sh:"star",ic:()=>SYM.lever,ids:["fl1","fl2","fl3","fl4"]},
+{id:"T_pla",c:"Skills",n:"Planche",sh:"star",ic:()=>SYM.planche,ids:["pla1","pla2","pla3","pla4","pla5","pla6","pla7"]},
+{id:"T_ppu",c:"Skills",n:"Planche push-ups",sh:"star",ic:()=>SYM.ppu,ids:["ppu1","ppu2","ppu3","ppu4"]},
 {id:"T_bf",c:"Body",n:"Body fat",sh:"drop",ic:()=>SYM.drop,ids:["body1","bf20","bf17","bf15","bf12"]},
 {id:"T_hrv",c:"Heart",n:"HRV",sh:"heart",ic:()=>SYM.ecg,ids:["hrv100","hrv120","hrv140","hrv160","hrv180"]},
 {id:"T_rhr",c:"Heart",n:"Resting HR",sh:"mon",ic:()=>SYM.ecg,ids:["rhr54","rhr52","rhr50","rhr48","rhr46","rhr44","rhr42","rhr40"]},
@@ -597,7 +615,7 @@ return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}
 <g transform="translate(${50-12*ks} ${(T0.sh==="flame"||T0.sh==="drop"?56:T0.sh==="heart"?47:T0.sh==="mon"?46:50)-12*ks}) scale(${ks})" fill="none" stroke="#fff" stroke-width="${(2.1*2/ks).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${T0.ic()}</g>
 ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill="#6b6f76"/><path d="M8.5 13h9v7h-9zM10.5 13v-2.5a2.5 2.5 0 0 1 5 0V13" fill="none" stroke="#fff" stroke-width="2"/></g>`}${b.t==="l"&&earned?`<circle cx="50" cy="50" r="46" fill="none" stroke="url(#${id})" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`:""}</svg>`}
 const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
-function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;if(b.u==="cyc")return s.v==null?"No cycle started yet":`Best cycle: ${s.v}% · goal ${b.g}%`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
+function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;if(b.u==="tmin"){const v=Math.round(s.v||0);return `${Math.floor(v/60)}:${String(v%60).padStart(2,"0")} / 10:00 min in total`}if(b.u==="cyc")return s.v==null?"No cycle started yet":`Best cycle: ${s.v}% · goal ${b.g}%`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
 let bcat="All",bopen=null;
 function badgesView(){const L=lvl(),earned=Object.keys(S.ach||{}).filter(id=>BID[id]).length,st=BADGES.map(b=>({b,s:bState(b),e:!!(S.ach||{})[b.id]}));
 const next=TRACKS.map(t=>{const q=trackState(t);return q.next?{b:q.next,s:q.ns}:null}).filter(x=>x&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
@@ -664,6 +682,7 @@ function last(name,j){for(let i=S.sessions.length-1;i>=0;i--){const x=S.sessions
 // ===== progression ladders: upgrade / downgrade one exercise at a time =====
 const LAD=[
 ["Knee push-ups","Push-ups","Diamond push-ups","Decline push-ups","Archer push-ups","Pseudo planche push-ups","One-arm push-up negatives","One-arm push-ups"],
+["Tuck planche push-ups","Advanced tuck planche push-ups","Straddle planche push-ups","Full planche push-ups"],
 ["Bench dips","Parallel bar dips","Weighted dips","Ring dips"],
 ["Pike push-ups","Elevated pike push-ups","Wall handstand push-up negatives","Wall handstand push-ups","Deficit wall handstand push-ups"],
 ["Arm plank","Hollow body hold","Tuck L-sit","L-sit"],
