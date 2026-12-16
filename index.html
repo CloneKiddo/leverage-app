@@ -273,6 +273,9 @@ input[type=checkbox]{accent-color:var(--red)}
 .qrow button#logcardio{flex-basis:100%}
 .cseg{display:flex;gap:8px;margin:14px 0}.cseg button{flex:1;min-height:56px;font-size:16px;font-weight:600}.cseg button[aria-pressed=true]{background:var(--red);color:var(--on);border-color:var(--red)}
 .cdone{display:flex;align-items:center;justify-content:space-between;gap:8px}.cdx{min-height:32px;border-radius:10px;padding:0 10px;font-size:12px;font-weight:600;background:transparent;border-color:#c8ff3e55;color:var(--red);flex:none}
+.ytcard{margin:6px 0 12px;padding:14px}.ytcard b{font-size:16px}.ytcard p{margin:4px 0 10px}.ytcard .row{gap:8px}
+.ytplay{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 14px;border-radius:16px;background:#ff0033;color:#fff;font-weight:700;text-decoration:none;flex:0 0 auto}
+.ytcard .go{flex:1;min-height:48px;margin:0}.ytskip{width:100%;text-align:left;color:var(--teal);padding:0;min-height:36px;margin:-4px 0 6px;font-size:14px}
 </style>
 
 <script>
@@ -661,7 +664,7 @@ if(R.phase==="rest"){const nx=ST[R.i];
 h+=`<div class="kick">Rest</div>${ring("#c8ff3e",P0)}
 <div class="next"><span class="thumb">${nx.t==="f"?ico("flame",22):fig(nx.name,nx.kind==="skill"?"#14c8ff":"")}</span><span><span class="small">Next up${nx.t==="x"&&nx.of>1?" · set "+(nx.j+1)+" of "+nx.of:""}</span><b style="display:block">${esc(nx.t==="f"?"Finisher · "+(nx.fin.t==="emom"?"EMOM":"AMRAP")+" "+nx.fin.m+" min":nx.name)}</b><span class="small">${nx.t==="f"?esc(nx.fin.x):nx.g==="max"?"Max effort":"Goal "+nx.g+unitS(nx.type)}</span></span></div>
 <div class="spacer"></div><div class="row"><button id="m15">−15s</button>${pauseBtn()}<button id="p15">+15s</button></div><button class="go" id="skip" style="margin-top:8px">Skip rest</button>`}
-else if(st.t==="s"){h+=`<div class="kick s">Stretch ${iS+1} of ${nS}</div><h2>${esc(st.name)}</h2>${d3(st.name,"#14c8ff")}<p class="cue">${esc(st.cue)}</p>`;
+else if(st.t==="s"){h+=`<div class="kick s">Stretch ${iS+1} of ${nS}</div>${iS===0?`<div class="card ytcard"><b>Following along on YouTube?</b><p class="small">Do the whole warm-up with your video, then tap “I did it” to go straight to the exercises.</p><div class="row"><a class="ytplay" href="${esc(wuURL())}" target="_blank" rel="noopener">▶ Play video</a><button class="go teal" id="ytdone">✓ I did it on YouTube</button></div></div>`:`<button class="ghost ytskip" id="ytdone">Did the rest on YouTube? Skip to exercises ›</button>`}<h2>${esc(st.name)}</h2>${d3(st.name,"#14c8ff")}<p class="cue">${esc(st.cue)}</p>`;
 if(st.type==="t"){h+=R.cd?ring("#14c8ff",P0)+`<div class="spacer"></div><div class="row">${pauseBtn()}<button id="sdone">Skip</button></div>`:`<div class="goal"><span class="pill">${amt("t",st.amt)}</span></div><div class="spacer"></div><button class="go teal" id="sgo">Start ${amt("t",st.amt)}</button><button class="ghost" id="sdone" style="width:100%;margin-top:6px">Skip</button>`}
 else h+=`<div class="goal"><span class="pill">${st.amt} reps</span></div><div class="spacer"></div><button class="go teal" id="sdone">Done</button>`}
 else if(st.t==="f"){const F=st.fin,em=F.t==="emom";
@@ -714,7 +717,7 @@ if(cur){const b=cur.t==="s"?"stretch":cur.t==="f"?"finisher":cur.kind==="skill"?
 if(cur&&cur.t==="s"){if(!R.str.some(x=>x[0]===cur.name))R.str.push([cur.name,cur.type,cur.amt]);R.sEnd=now}
 R.cd=null;R.fin=null;R.paused=null;R.chg=false;R.i++;R.lastStep=now;if(R.i>=ST.length)return finish();
 if(rest&&ST[R.i].t!=="s"){R.phase="rest";R.end=now+rest*1000;R.tot=rest}else R.phase="step";saveL();render()}
-function finish(){const ses={id:"s"+R.start,k:R.k,mode:R.mode||"normal",name:R.name||S.plan.days[R.k].name,start:R.start,sEnd:R.sEnd||null,end:Date.now(),str:R.str||[],sets:{},types:R.types||{},warm:R.warm||{},kg:R.kg||{},skills:{},skl:R.skl||{},skn:R.skn||{},fin:R.fres||null,blk:R.blk||{},cyc:cyc(R.start),feel:0,note:""};
+function finish(){const ses={id:"s"+R.start,k:R.k,mode:R.mode||"normal",name:R.name||S.plan.days[R.k].name,start:R.start,sEnd:R.sEnd||null,end:Date.now(),str:R.str||[],sets:{},types:R.types||{},warm:R.warm||{},kg:R.kg||{},skills:{},skl:R.skl||{},skn:R.skn||{},fin:R.fres||null,blk:R.blk||{},cyc:cyc(R.start),wu:R.wu||null,feel:0,note:""};
 for(const x in R.sets)ses.sets[x]=R.sets[x].filter(v=>v!=null);for(const x in (R.skills||{}))ses.skills[x]=R.skills[x].filter(v=>v!=null);
 if(ses.str.length||isWorkout(ses)||Object.keys(ses.skills).length||ses.fin){S.sessions.push(ses);ses.newAch=checkAch();putSes(ses);exd=ses.id;view="done"}else view="home";
 R=null;try{lock&&lock.release()}catch(e){}try{NATIVE&&NATIVE.keepAwake(false)}catch(e){}saveL();render()}
@@ -723,12 +726,13 @@ R=null;try{lock&&lock.release()}catch(e){}try{NATIVE&&NATIVE.keepAwake(false)}ca
 const mins=ms=>Math.max(1,Math.round(ms/60000));
 function summary(s){const min=mins(s.end-s.start);if(s.cardio)return `${s.cardio}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min)\nCounted as a training day (leg day) in Leverage.`;let t=`Calisthenics – ${s.name}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min total)\n`;
 if(s.cyc)t+=`Program: cycle ${s.cyc.n}, week ${s.cyc.wk} of 6${s.mode==="test"?" (test day)":s.mode==="deload"?" (recovery week)":""}\n`;
-if(s.str&&s.str.length){t+=`\nStretching${s.blk&&s.blk.stretch?` (${mins(s.blk.stretch)} min)`:""}:\n`+s.str.map(x=>`- ${x[0]}: ${amt(x[1],x[2])}`).join("\n")+"\n"}
+if(s.str&&s.str.length){t+=`\nWarm-up${s.wu==="yt"?" (YouTube follow-along)":""}${s.blk&&s.blk.stretch?` (${mins(s.blk.stretch)} min)`:""}:\n`+s.str.map(x=>`- ${x[0]}: ${amt(x[1],x[2])}`).join("\n")+"\n"}
 const sk=Object.entries(s.skills||{});if(sk.length){t+=`\nSkill practice${s.blk&&s.blk.skills?` (${mins(s.blk.skills)} min)`:""}:\n`;sk.forEach(([id,v])=>{const S0=SK[id],u=S0&&S0.u==="t"?"seconds":"reps";t+=`- ${S0?S0.name:id} – ${(s.skn||{})[id]||""}: ${v.join(", ")} ${u}\n`})}
 const ex=Object.entries(s.sets);if(ex.length){let reps=0,secs=0,sets=0;t+=`\n${s.mode==="test"?"Max tests":"Workout"}${s.blk&&s.blk.strength?` (${mins(s.blk.strength)} min)`:""}:\n`;
 ex.forEach(([n,v])=>{const isT=(s.types||{})[n]==="t",tot=v.reduce((a,b)=>a+b,0),kg=(s.kg||{})[n];sets+=v.length;isT?secs+=tot:reps+=tot;
 t+=`- ${n}${(s.warm||{})[n]?" (warm-up)":""}: ${v.length} set${v.length>1?"s":""} – ${v.map((x,i)=>x+(kg&&kg[i]?` (+${kg[i]} kg)`:"")).join(", ")} ${isT?"seconds":"reps"}${v.length>1?` (total ${isT?fmt(tot)+" min":tot+" reps"})`:""}\n`});
 t+=`\nTotals: ${sets} sets, ${reps} reps${secs?`, ${fmt(secs)} min of holds`:""}\n`}
+if(s.cool)t+=`\nCool-down: stretching follow-along on YouTube\n`;
 if(s.fin)t+=`\nFinisher: ${s.fin.t==="emom"?"EMOM":"AMRAP"} ${s.fin.m} min – ${s.fin.x} – ${s.fin.rounds} ${s.fin.t==="emom"?"minutes completed":"rounds"}\n`;
 if(s.feel)t+=`How it felt: ${s.feel}/5 (${["","very hard","hard","ok","good","great"][s.feel]})\n`;if(s.note)t+=`Notes: ${s.note}\n`;
 const bw=bodySeries("w").filter(b=>b.t<=s.end).slice(-1)[0],bfp=bodySeries("bf").filter(b=>b.t<=s.end).slice(-1)[0];if(bw)t+=`Bodyweight: ${bw.v} kg\n`;if(bfp)t+=`Body fat: ${bfp.v}%\n`;if((s.newAch||[]).length)t+=`New badges: ${s.newAch.map(i=>BID[i]?BID[i].n:i).join(", ")}\n`;return t.trim()}
@@ -751,7 +755,7 @@ function doneView(){const s=S.sessions.find(x=>x.id===exd);if(!s){view="home";re
 const min=Math.max(1,Math.round((s.end-s.start)/60000)),prs=Object.entries(s.sets).filter(([n,v])=>{const b=best(n,s.start);return b!=null&&Math.max(...v)>b}).map(x=>x[0]);
 app.innerHTML=`<div class="hd"><div><div class="small">${dshort(s.start)} · ${hm(s.start)}–${hm(s.end)}</div><h1>${s.mode==="test"?"Test day done 🏁":isWorkout(s)||Object.keys(s.skills||{}).length?"Workout done 💪":"Stretch done 🧘"}</h1></div></div>
 <div class="kpis"><div class="card kpi"><div class="num" data-count="${min}">${min}</div><div class="lab">minutes</div></div><div class="card kpi"><div class="num" data-count="${Object.values(s.sets).flat().length}">${Object.values(s.sets).flat().length}</div><div class="lab">sets${prs.length?` · <span style="color:#ff8a1f">${prs.length} new PR</span>`:""}</div></div></div>
-${newBadgesHTML(s.newAch)}
+${newBadgesHTML(s.newAch)}${coolHTML(s)}
 ${isWorkout(s)?`<div class="list">${Object.entries(s.sets).map(([n,v])=>`<button class="it" data-exd="${esc(n)}"><span class="thumb">${fig(n)}</span><span><b>${esc(n)}${prs.includes(n)?'<span class="pr">PR</span>':""}</b></span><span class="r">${v.join(" · ")}${(s.types||{})[n]==="t"?" s":""}</span></button>`).join("")}</div>`:""}
 ${(()=>{const r=readyEx(s).filter(n=>planEx(n));return r.length?`<div class="sec">Ready to level up 🎉</div><div class="list">${r.map(n=>{const nx=nextName(n,1);return `<div class="up2"><span><b>${esc(n)}</b><span class="small">You hit every target</span></span><span class="upb">${nx?`<button class="go" data-up="${esc(n)}" data-d="1">${esc(nx)}</button>`:""}<button data-up="${esc(n)}" data-d="0">${planEx(n)[1]==="t"?"+10 s":"+2 reps"}</button></span></div>`}).join("")}</div>`:""})()}${doneExtras(s)}<div class="card tip" style="margin-top:12px"><span class="tic y">${ico("bulb",20)}</span><div><b>Coach tip</b><p>${TIPSD[Math.floor(s.start/864e5)%TIPSD.length]}</p></div></div><div class="sec">How did it feel?</div><div class="feel">${["😫","😓","🙂","💪","🔥"].map((e,i)=>`<button data-feel="${i+1}" aria-pressed="${s.feel===i+1}" aria-label="${i+1} of 5">${e}</button>`).join("")}</div>
 <textarea id="note" rows="2" placeholder="Notes (optional): sleep, energy, pain…" style="margin-top:8px">${esc(s.note)}</textarea>
@@ -839,7 +843,7 @@ ${ek==="rest"?"":`<details class="blk" data-o="ex"${op("ex")}><summary><span cla
 <button class="ghost" style="width:100%;color:var(--mut)" id="reset">Reset ${esc(d.name.split(" ")[0])} to default</button>
 <details class="blk" data-o="set"${op("set")}><summary><span class="bn">${ico("list",15)}</span><span class="bt"><b>Settings & sync</b><span class="small">${IN_CLAUDE?"Synced with your Claude account":FB.user?"✓ Synced to Supabase":sbCfg()?"Cloud: not signed in":"Cloud sync not set up"} · sound ${S.set.sound?"on":"off"}</span></span><span class="chev">›</span></summary>
 <div class="list"><div class="it" style="grid-template-columns:minmax(0,1fr) auto"><label class="chk" for="snd">Sound at end of timers</label><input type="checkbox" id="snd" style="width:22px;min-height:22px"${S.set.sound?" checked":""}></div>
-<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><label class="chk" for="vib">Vibrate</label><input type="checkbox" id="vib" style="width:22px;min-height:22px"${S.set.vib?" checked":""}></div></div><div style="padding:0 12px 12px">${notifHTML()}${whoopHTML()}${healthHTML()}${cloudHTML()}</div></details>`}
+<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><label class="chk" for="vib">Vibrate</label><input type="checkbox" id="vib" style="width:22px;min-height:22px"${S.set.vib?" checked":""}></div></div><div style="padding:0 12px 12px">${vidsHTML()}${notifHTML()}${whoopHTML()}${healthHTML()}${cloudHTML()}</div></details>`}
 
 
 // ===== PROGRESS =====
@@ -1211,7 +1215,27 @@ return `<div class="sec">VO2 max <span class="small">from WHOOP, weekly</span></
 ${due?`<p class="small" style="margin:10px 0 0;color:var(--red)">${l?"A week has passed: add this week's VO2 max from the WHOOP app.":"Copy your VO2 max from the WHOOP app. WHOOP updates it once a week."}</p>`:""}
 <div class="row" style="margin-top:10px"><input id="vo2in" inputmode="decimal" placeholder="VO2 max, e.g. 48.5" aria-label="VO2 max"><button class="go" id="vo2add" style="flex:0 0 80px;min-height:44px">Add</button></div>
 ${a.length>1?`<div class="fig2" style="min-height:150px;margin-top:10px"><svg id="hc4"></svg></div>`:""}</div>`}
+const WU_DEFAULT="https://www.youtube.com/watch?v=k9MY1ijAvGo";
+const wuURL=()=>(S.set&&S.set.wuURL)||WU_DEFAULT,cdURL=()=>(S.set&&S.set.cdURL)||"";
+const isYT=u=>/^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(u);
+// warm-up done along with a YouTube video: log every warm-up move and jump to the first exercise
+function ytDone(){if(!R||!R.steps)return;const ST=R.steps,now=Date.now();R.blk.stretch=(R.blk.stretch||0)+(now-(R.lastStep||R.start));
+while(R.i<ST.length&&ST[R.i].t==="s"){const c=ST[R.i];if(!R.str.some(x=>x[0]===c.name))R.str.push([c.name,c.type,c.amt]);R.i++}
+R.wu="yt";R.sEnd=now;R.lastStep=now;R.cd=null;R.paused=null;R.phase="step";if(R.i>=ST.length)return finish();saveL();render();toast("Warm-up logged ✓ Let's train")}
+function coolHTML(s){if(!(isWorkout(s)||Object.keys(s.skills||{}).length))return"";
+if(s.cool)return`<div class="card tip"><span class="tic" style="background:var(--tealk);color:var(--teal)">✓</span><div><b>Cool-down stretch done</b><p>Nice. Your muscles and joints thank you.</p></div></div>`;
+if(cdURL())return`<div class="card ytcard"><b>Cool-down stretch</b><p class="small">5–10 minutes of stretching now helps your mobility for L-sits, pistols and handstands.</p><div class="row"><a class="ytplay" href="${esc(cdURL())}" target="_blank" rel="noopener">▶ Play video</a><button class="go teal" id="cddone">✓ I did it</button></div></div>`;
+return`<div class="card ytcard"><b>Stretch after training?</b><p class="small">Add your favourite YouTube cool-down follow-along once, and it shows up here after every workout.</p><button data-v="plan" data-o2="videos" style="margin-top:8px;width:100%">Add a cool-down video</button></div>`}
+function vidsHTML(){return`<div class="sec" id="vidcard">Follow-along videos</div><div class="card"><p class="small" style="margin:0 0 8px">Paste YouTube links. The warm-up video shows at the start of every workout, the cool-down video after it.</p>
+<label class="small" for="wuurl">Warm-up video</label><input id="wuurl" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(wuURL())}">
+<label class="small" for="cdurl" style="display:block;margin-top:8px">Cool-down stretch video</label><input id="cdurl" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(cdURL())}" placeholder="Paste a YouTube link (optional)">
+<button class="go" id="vidsave" style="margin-top:10px;min-height:46px">Save videos</button></div>`}
 function hClick(b,id){
+if(id==="ytdone"){ytDone();return true}
+if(id==="cddone"){const x=S.sessions.find(q=>q.id===exd);if(x){x.cool=1;saveL();putSes(x);quiet(render);const ta=$("#sumtxt");if(ta)ta.value=summary(x);toast("Cool-down logged ✓")}return true}
+if(id==="vidsave"){const w=($("#wuurl").value||"").trim(),c=($("#cdurl").value||"").trim();
+if(w&&!isYT(w))return toast("The warm-up link must be a YouTube link"),true;if(c&&!isYT(c))return toast("The cool-down link must be a YouTube link"),true;
+S.set.wuURL=w||WU_DEFAULT;S.set.cdURL=c;savePlan();toast("Videos saved ✓");return true}
 if(b.dataset.cdx){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap to confirm";return true}const[t,x]=b.dataset.cdx.split(/:(.+)/);
 if(t==="s"){const ds=S.sessions.find(q=>q.id===x);S.sessions=S.sessions.filter(q=>q.id!==x);if(col)col.doc(x).delete().catch(()=>{});saveL();toast(`${ds?ds.cardio:"Activity"} removed`)}
 else{S.set.cIgn=[...new Set([...(S.set.cIgn||[]),x])].slice(-200);savePlan();toast("Won't count this WHOOP activity")}quiet(render);return true}
@@ -1225,7 +1249,7 @@ if(!(min>=5&&min<=300))return toast("Enter the minutes (5 to 300)"),true;const e
 S.sessions.push(ses);saveL();putSes(ses);const nw=checkAch();closeSheet();toast(nw.length?"New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅":`${sp} saved ✓ Leg day done`);setTimeout(()=>quiet(render),210);return true}
 if(id==="hsync"){const a=whoopSync(true);if(HC.on&&NATIVE&&NATIVE.healthRead)NATIVE.healthRead(400);if(!a&&!HC.on)toast("Nothing to refresh yet");else if(!a)toast("Refreshing Google Health…");else toast("Syncing WHOOP…");return true}
 if(b.dataset.hr){hRange=+b.dataset.hr;quiet(healthView);return true}
-if(b.dataset.o2==="whoop"){view="plan";OPEN.add("set");render();setTimeout(()=>{const c=$("#whoopcard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60);return true}
+if(b.dataset.o2){const tg=b.dataset.o2==="whoop"?"#whoopcard":"#vidcard";view="plan";OPEN.add("set");render();setTimeout(()=>{const c=$(tg);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60);return true}
 if(id==="whconnect"){const idv=($("#whid")||{}).value,sec=($("#whsec")||{}).value,st=whSt();
 if($("#whid")){if(!idv||!idv.trim())return toast("Paste your Client ID first"),true;if(!(sec&&sec.trim())&&!st.creds)return toast("Paste your Client Secret first"),true;
 if(sec&&sec.trim())NATIVE.whoopSave(idv.trim(),sec.trim());else if(idv.trim()!==st.id)return toast("Paste the Client Secret again for this Client ID"),true}
