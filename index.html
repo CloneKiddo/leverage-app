@@ -269,6 +269,9 @@ button,.watch,summary{transition:transform .12s var(--ease)}
 .rbars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}.rbars i{display:block;border-radius:3px 3px 1px 1px;min-width:2px;flex:1 1 0}
 .sec .seg.sm button{min-height:32px;font-size:12px;padding:0 10px}
 input[type=checkbox]{accent-color:var(--red)}
+.cdone{position:relative;margin-top:12px;font-size:14px;font-weight:600;color:var(--red);background:#c8ff3e1a;border:1px solid #c8ff3e40;border-radius:14px;padding:10px 12px}
+.qrow button#logcardio{flex-basis:100%}
+.cseg{display:flex;gap:8px;margin:14px 0}.cseg button{flex:1;min-height:56px;font-size:16px;font-weight:600}.cseg button[aria-pressed=true]{background:var(--red);color:var(--on);border-color:var(--red)}
 </style>
 
 <script>
@@ -367,7 +370,7 @@ const totReps=()=>S.sessions.reduce((a,s)=>a+Object.entries(s.sets||{}).reduce((
 const totHours=()=>S.sessions.reduce((a,s)=>a+(s.end-s.start),0)/3.6e6;
 const nWorkouts=()=>S.sessions.filter(s=>isWorkout(s)||Object.keys(s.skills||{}).length).length;
 const nTests=()=>S.sessions.filter(s=>s.mode==="test").length;
-function goalWeeks(){const g=S.plan.sched.filter(x=>x!=="rest").length,m={};S.sessions.filter(isWorkout).forEach(s=>{const w=mondayOf(s.start);(m[w]=m[w]||new Set()).add(dkey(s.start))});return Object.values(m).filter(x=>x.size>=g).length}
+function goalWeeks(){const g=S.plan.sched.filter(x=>x!=="rest").length,m={};workDays().forEach(k=>{const w=mondayOf(kts(k));(m[w]=m[w]||new Set()).add(k)});return Object.values(m).filter(x=>x.size>=g).length}
 const lowBF=()=>{const a=bodySeries("bf");return a.length?Math.min(...a.map(x=>x.v)):null};
 const bodyCount=()=>bodySeries("w").length+bodySeries("bf").length;
 // [id, category, tier, name, description, value(), target, unit, lowerIsBetter]
@@ -519,14 +522,19 @@ const nw=checkAch();if(nw.length)toast("New badge: "+nw.map(i=>BID[i].n).join(",
 else if(msg.type==="error"){if(/permission/i.test(msg.msg||"")){HC.on=false;saveHC()}toast("Health Connect: "+(msg.msg||"error"))}};
 
 // ===== stats helpers =====
-const workDays=()=>new Set(S.sessions.filter(isWorkout).map(s=>dkey(s.start)));
+const workDays=()=>{const d=new Set(S.sessions.filter(isWorkout).map(s=>dkey(s.start)));cardioByDay().forEach((v,k)=>d.add(k));return d};
+const kts=k=>{const[y,m,d]=k.split("-").map(Number);return +new Date(y,m-1,d,12)};
+// running and soccer count as a training day, like Leg day: from WHOOP (15+ min) or logged by hand
+const CARDIO=/running|soccer|football|futsal/i;
+function cardioByDay(){const m=new Map();S.sessions.forEach(s=>{if(s.cardio){const k=dkey(s.start);if(!m.has(k))m.set(k,{sp:s.cardio,min:Math.round((s.end-s.start)/60000),manual:true})}});
+((typeof WH!=="undefined"&&WH.wo)||[]).forEach(w=>{if(CARDIO.test(w.sp||"")&&w.e-w.s>=15*60000){const k=dkey(w.s);if(!m.has(k))m.set(k,{sp:/soccer|football|futsal/i.test(w.sp)?"Soccer":"Running",min:Math.round((w.e-w.s)/60000)})}});return m}
 function streaks(){const done=workDays(),dayMs=864e5;let cur=0;const d=new Date();d.setHours(12,0,0,0);
 for(let i=0;i<730;i++){const k=dkey(d),sch=S.plan.sched[wd(d)]!=="rest";if(done.has(k))cur++;else if(sch&&i>0)break;d.setTime(d-dayMs)}
 let best=cur,run=0;if(S.sessions.length){const s=new Date(Math.min(...S.sessions.map(x=>x.start)));s.setHours(12,0,0,0);const end=new Date();end.setHours(12,0,0,0);
 for(;s<=end;s.setTime(+s+dayMs)){const k=dkey(s),sch=S.plan.sched[wd(s)]!=="rest";if(done.has(k)){run++;best=Math.max(best,run)}else if(sch&&dkey(s)!==dkey(end))run=0}}
 return{cur,best}}
 function week(){const now=new Date(),mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-todayIdx());
-const goal=S.plan.sched.filter(x=>x!=="rest").length,days=new Set(S.sessions.filter(s=>isWorkout(s)&&s.start>=+mon).map(s=>dkey(s.start)));return{goal,done:days.size,mon:+mon}}
+const goal=S.plan.sched.filter(x=>x!=="rest").length,days=[...workDays()].filter(k=>kts(k)>=+mon);return{goal,done:days.length,mon:+mon}}
 function best(name,before=Infinity){let b=null;S.sessions.forEach(s=>{if(s.start<before&&s.sets[name])s.sets[name].forEach(v=>{if(b==null||v>b)b=v})});return b}
 function last(name,j){for(let i=S.sessions.length-1;i>=0;i--){const x=S.sessions[i].sets[name];if(x&&x[j]!=null)return x[j]}return null}
 
@@ -575,7 +583,7 @@ return `<button class="card nextb" data-bd="${c.b.id}">${medal(c.b,false,44)}<sp
 function home(){const ti=todayIdx(),di=pick==null?ti:pick,k=S.plan.sched[di],d=S.plan.days[k],st=streaks(),w=week(),wdays=workDays();
 const mon=new Date(w.mon);const strip=S.plan.sched.map((x,i)=>{const dd=new Date(+mon+i*864e5);const done=wdays.has(dkey(dd));
 return `<button class="${done?"dn ":""}${x==="rest"?"rs ":""}${i===ti?"td ":""}${i===di?"sel":""}" data-pick="${i}">${DN[i]}<b>${esc(S.plan.days[x].name.split(" ")[0])}</b><i></i></button>`}).join("");
-const TR=(whToday()||{}).rec??null,C=cyc(),X=xtra(di),testDay=C.deload&&!testDone()&&k!=="rest",mode=testDay?"test":C.deload&&k!=="rest"?"deload":"normal",steps=buildSteps(k,mode,di),hr=new Date().getHours(),greet=hr<6?"Late session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+const TR=(whToday()||{}).rec??null,CD=cardioByDay().get(dkey(+mon+di*864e5+12*36e5))||null,C=cyc(),X=xtra(di),testDay=C.deload&&!testDone()&&k!=="rest",mode=testDay?"test":C.deload&&k!=="rest"?"deload":"normal",steps=buildSteps(k,mode,di),hr=new Date().getHours(),greet=hr<6?"Late session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
 const wsets=DN.map((x,i)=>S.sessions.filter(s=>dkey(s.start)===dkey(+mon+i*864e5)).reduce((a,s)=>a+Object.values(s.sets).flat().length,0)),wtot=wsets.reduce((a,b)=>a+b,0);
 const ring=(v,max)=>{const p=Math.min(1,v/max);return `<svg viewBox="0 0 36 36" class="mring"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#c8ff3e" stroke-width="4" stroke-linecap="round" stroke-opacity="${p>0?1:0}" stroke-dasharray="${(94.2*p).toFixed(1)} 94.2" transform="rotate(-90 18 18)"/></svg>`};
 let h=`<div class="hd"><div><div class="small">${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1>${greet}</h1></div><span class="chip fl">${ico("flame",16)} ${st.cur}</span></div>
@@ -584,7 +592,7 @@ let h=`<div class="hd"><div><div class="small">${new Date().toLocaleDateString(u
 <div class="hchips"><span>${ico("clock",15)} ${estSteps(steps)} min</span><span>${ico("list",15)} ${testDay?TESTS.length+" tests + skills":d.ex.length?d.ex.length+" exercises":d.stretch.length+" stretches"}</span>${(X.sk||[]).length&&k!=="rest"&&!testDay?`<span>${ico("target",15)} ${(X.sk||[]).map(i=>SK[i]?SK[i].name:"").join(" + ")}</span>`:""}</div>
 <div class="mus">${(testDay?FOCUS.test:FOCUS[k]||[]).map(m=>`<span>${m}</span>`).join("")}${di===ti&&TR!=null?`<span style="color:${ZC[zone(TR)]};border-color:${ZC[zone(TR)]}66">Recovery ${TR}%</span>`:""}</div>
 <button class="go${k==="rest"?" teal":""}" id="start" data-k="${k}" data-mode="${mode}" data-di="${di}">${R?"Continue "+esc(R.name||""):testDay?"Start test day":mode==="deload"?"Start recovery workout":d.ex.length?"Start workout":"Start stretching"} →</button>
-${R?"":`<div class="qrow">${testDay?`<button data-k="${k}" data-mode="deload" data-di="${di}">Recovery workout instead</button>`:d.ex.length&&k!=="full"?`<button data-k="${k}" data-mode="quick" data-di="${di}">⚡ 20-min version</button>`:""}${k!=="full"?`<button data-k="full" data-mode="normal" data-di="${di}">Quick full body</button>`:""}</div>`}</div>
+${R?"":`${CD?`<div class="cdone">✓ ${CD.sp==="Soccer"?"⚽":"🏃"} ${CD.sp}${CD.min?` · ${CD.min} min`:""} counts as ${k==="legs"?"leg day":"a training day"}${CD.manual?"":" (from WHOOP)"}</div>`:""}<div class="qrow">${k==="legs"&&!CD&&di===ti?`<button id="logcardio">🏃 Ran or played soccer instead</button>`:""}${testDay?`<button data-k="${k}" data-mode="deload" data-di="${di}">Recovery workout instead</button>`:d.ex.length&&k!=="full"?`<button data-k="${k}" data-mode="quick" data-di="${di}">⚡ 20-min version</button>`:""}${k!=="full"?`<button data-k="full" data-mode="normal" data-di="${di}">Quick full body</button>`:""}</div>`}</div>
 ${di===ti&&k!=="rest"&&TR!=null&&!R?readiness(TR,zone(TR)==="r"&&!testDay?`<div class="row" style="margin-top:10px"><button data-k="${k}" data-mode="deload" data-di="${di}" style="min-height:44px">Recovery version</button><button data-k="${k}" data-mode="quick" data-di="${di}" style="min-height:44px">20-min version</button></div>`:""):""}${remPromptHTML()}${C.deload?`<div class="card tip"><span class="tic">${ico("target",20)}</span><div><b>${testDay?"Week 6: test week":"Week 6: recovery week"}</b><p>${testDay?"Start with your test day: one max set per exercise and a max attempt on each skill. After that, the rest of this week has half the sets so your body recovers before the next cycle.":"Half the sets and no finishers this week. Your body gets stronger while it recovers. Next week a new cycle starts."}</p></div></div>`:""}
 <div class="strip">${strip}</div>
 <div class="tiles"><div class="card tile">${ring(w.done,w.goal)}<div><div class="num"><span data-count="${w.done}">${w.done}</span>/${w.goal}</div><div class="lab">Week goal</div></div></div>
@@ -706,7 +714,7 @@ R=null;try{lock&&lock.release()}catch(e){}try{NATIVE&&NATIVE.keepAwake(false)}ca
 
 // ===== text summary (for WHOOP Coach or notes) =====
 const mins=ms=>Math.max(1,Math.round(ms/60000));
-function summary(s){const min=mins(s.end-s.start);let t=`Calisthenics – ${s.name}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min total)\n`;
+function summary(s){const min=mins(s.end-s.start);if(s.cardio)return `${s.cardio}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min)\nCounted as a training day (leg day) in Leverage.`;let t=`Calisthenics – ${s.name}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min total)\n`;
 if(s.cyc)t+=`Program: cycle ${s.cyc.n}, week ${s.cyc.wk} of 6${s.mode==="test"?" (test day)":s.mode==="deload"?" (recovery week)":""}\n`;
 if(s.str&&s.str.length){t+=`\nStretching${s.blk&&s.blk.stretch?` (${mins(s.blk.stretch)} min)`:""}:\n`+s.str.map(x=>`- ${x[0]}: ${amt(x[1],x[2])}`).join("\n")+"\n"}
 const sk=Object.entries(s.skills||{});if(sk.length){t+=`\nSkill practice${s.blk&&s.blk.skills?` (${mins(s.blk.skills)} min)`:""}:\n`;sk.forEach(([id,v])=>{const S0=SK[id],u=S0&&S0.u==="t"?"seconds":"reps";t+=`- ${S0?S0.name:id} – ${(s.skn||{})[id]||""}: ${v.join(", ")} ${u}\n`})}
@@ -918,6 +926,7 @@ if(t.dataset.f){const[a,i,c]=t.dataset.f.split(","),arr=S.plan.days[ek][a==="s"?
 if((a==="s"&&c==="2")||(a==="x"&&c==="3"))v=Math.max(0,parseInt(v)||0);arr[+c]=v;savePlan()}
 else if(t.dataset.dn!=null){S.plan.days[ek].name=t.value||ek;savePlan()}
 else if(t.id==="note"){const s=S.sessions.find(x=>x.id===exd);if(s){s.note=t.value;saveL();clearTimeout(t._t);t._t=setTimeout(()=>{putSes(s);const st=$("#sumtxt");if(st)st.value=summary(s)},700)}}});
+app.addEventListener("input",e=>{if(e.target.id==="cmin")e.target._ed=1});
 app.addEventListener("change",e=>{const t=e.target;if(hChange(t))return;if(t.dataset.xf){const[i,f]=t.dataset.xf.split(",");snap("Changed finisher");const X=S.plan.xtra[+i]=S.plan.xtra[+i]||{sk:[]};if(f==="t"){X.fin=t.value?{t:t.value,m:(X.fin&&X.fin.m)||8,x:(X.fin&&X.fin.x)||"5 pull-ups · 10 push-ups · 15 squats"}:null}else if(X.fin){X.fin[f]=f==="m"?Math.max(1,parseInt(t.value)||8):t.value}savePlan();const y=scrollY;planView();scrollTo(0,y);return}if(t.id==="bkin"&&t.files[0]){importBackup(t.files[0]);return}if(t.dataset.sd){snap("Changed week");S.plan.sched[+t.dataset.sd]=t.value;savePlan()}
 else if(t.id==="snd"||t.id==="vib"){S.set[t.id==="snd"?"sound":"vib"]=t.checked?1:0;savePlan()}
 else if(t.dataset.f&&t.tagName==="SELECT"){const y=scrollY;planView();scrollTo(0,y)}});
@@ -1095,9 +1104,9 @@ function recoveryReport(){const byDay={};S.sessions.forEach(s=>{const k=dkey(s.s
 const keys=Object.keys(WH.days).map(k=>{const[y,m,d]=k.split("-").map(Number);return +new Date(y,m-1,d,12)}).sort((a,b)=>a-b);
 if(!keys.length)return`<p class="small" style="margin:0">No WHOOP recovery data yet.</p>`;
 const first=S.sessions.length?Math.min(...S.sessions.map(x=>x.start)):Infinity,f0=new Date(first);f0.setHours(12,0,0,0);
-const rows=[];for(let t=Math.max(keys[0]-864e5,+f0);t<=Date.now();t+=864e5){const k=dkey(t),nx=WH.days[dkey(t+864e5)];if(!nx||nx.rec==null)continue;
+const cmap=cardioByDay(),rows=[];for(let t=Math.max(keys[0]-864e5,+f0);t<=Date.now();t+=864e5){const k=dkey(t),nx=WH.days[dkey(t+864e5)];if(!nx||nx.rec==null)continue;
 const ss=(byDay[k]||[]).filter(isWorkout),sets=ss.reduce((a,s)=>a+Object.values(s.sets).flat().length,0),min=ss.reduce((a,s)=>a+(s.end-s.start)/60000,0);
-const same=WH.days[k]||{};rows.push({t,trained:ss.length>0,type:ss.length?(ss[0].mode==="test"?"Test day":ss[0].mode==="quick"?"20-min":ss[0].mode==="deload"?"Recovery":(S.plan.days[ss[0].k]||{}).name||ss[0].name):null,sets,min,next:nx.rec,hrvN:nx.hrv,hrv0:same.hrv,strain:same.strain,morning:same.rec})}
+const same=WH.days[k]||{},cd=cmap.get(k);rows.push({t,trained:ss.length>0||!!cd,type:cd&&!ss.length?cd.sp:ss.length?(ss[0].mode==="test"?"Test day":ss[0].mode==="quick"?"20-min":ss[0].mode==="deload"?"Recovery":(S.plan.days[ss[0].k]||{}).name||ss[0].name):null,sets,min,next:nx.rec,hrvN:nx.hrv,hrv0:same.hrv,strain:same.strain,morning:same.rec})}
 const tr=rows.filter(r=>r.trained),rest=rows.filter(r=>!r.trained);
 if(tr.length<3)return`<p class="small" style="margin:0">Not enough data yet. This report needs at least 3 workout days with a WHOOP recovery the next morning (you have ${tr.length}). Keep training and wearing WHOOP and it fills in by itself.</p>`;
 const A=a=>Math.round(avg(a)),bar=(label,v,n,max=100)=>`<div class="hbar"><span>${label}</span><span class="bar"><i style="width:${v}%;background:${ZC[zone(v)]}"></i></span><span><b>${v}%</b></span></div><div class="small" style="margin:-6px 0 6px 80px">${n} day${n===1?"":"s"}</div>`;
@@ -1107,10 +1116,10 @@ h+=`<div class="ch" style="margin-top:4px">Next-morning recovery</div>${bar("Aft
 const ins=[];if(aR!=null&&rest.length>=3){const d=aT-aR;ins.push(Math.abs(d)<4?`Your recovery is about the same after training days and rest days (${d>0?"+":""}${d} points). Your body handles this training load well.`:d<0?`After a workout your next-morning recovery is on average ${-d} points lower than after a rest day.`:`After a workout your next-morning recovery is on average ${d} points higher than after a rest day.`)}
 const types={};tr.forEach(r=>{(types[r.type]=types[r.type]||[]).push(r.next)});const tl=Object.entries(types).filter(([,v])=>v.length>=1).sort((a,b)=>avg(a[1])-avg(b[1]));
 if(tl.length>1){h+=`<div class="ch" style="margin-top:12px">By workout</div>`+tl.map(([n,v])=>bar(esc(n),A(v),v.length)).join("");const lo=tl[0],hi=tl[tl.length-1];if(lo[1].length>=3&&hi[1].length>=3&&A(hi[1])-A(lo[1])>=6)ins.push(`${lo[0]} costs you the most: ${A(lo[1])}% next morning, versus ${A(hi[1])}% after ${hi[0]}.`)}
-const rv=tr.length>=5?pearson(tr.map(r=>r.sets),tr.map(r=>r.next)):null;
+const trS=tr.filter(r=>r.sets>0),rv=trS.length>=5?pearson(trS.map(r=>r.sets),trS.map(r=>r.next)):null;
 const sv=rows.filter(r=>r.strain!=null),rs=sv.length>=7?pearson(sv.map(r=>r.strain),sv.map(r=>r.next)):null;
 h+=`<div class="ch" style="margin-top:12px">Links</div><table class="tt"><tr><th>Compared</th><th>r</th><th>Days</th></tr>
-<tr><td>More sets → next recovery</td><td class="n">${rv==null?"–":rv.toFixed(2)}</td><td class="n">${tr.length}</td></tr>
+<tr><td>More sets → next recovery</td><td class="n">${rv==null?"–":rv.toFixed(2)}</td><td class="n">${trS.length}</td></tr>
 <tr><td>Day strain → next recovery</td><td class="n">${rs==null?"–":rs.toFixed(2)}</td><td class="n">${sv.length}</td></tr></table>
 <p class="small" style="margin:6px 0 0">r runs from −1 to 1. Below 0 means more of it goes with lower recovery the next morning; near 0 means no link. Needs at least 5 workout days (sets) or 7 days (strain).</p>`;
 if(rv!=null&&Math.abs(rv)>=.2)ins.push(`There is ${rWord(rv)} link between how many sets you do and your recovery the next morning (r = ${rv.toFixed(2)}): ${rv<0?"bigger sessions are followed by lower recovery":"bigger sessions don't hurt your recovery"}.`);
@@ -1125,7 +1134,7 @@ return h+`<p class="small" style="margin:10px 0 0">A link isn't proof of cause: 
 let repW=0;
 function weekData(off){const mon=mondayOf(Date.now())+off*7*DAYMS,end=mon+7*DAYMS,ss=S.sessions.filter(s=>s.start>=mon&&s.start<end),wk=ss.filter(isWorkout);
 const sets=ss.reduce((a,s)=>a+Object.values(s.sets).flat().length,0),reps=ss.reduce((a,s)=>a+Object.entries(s.sets).reduce((x,[n,v])=>x+((s.types||{})[n]==="t"?0:v.reduce((p,q)=>p+q,0)),0),0);
-const min=Math.round(ss.reduce((a,s)=>a+(s.end-s.start)/60000,0)),days=new Set(wk.map(s=>dkey(s.start))).size,goal=S.plan.sched.filter(x=>x!=="rest").length;
+const min=Math.round(ss.reduce((a,s)=>a+(s.end-s.start)/60000,0)),days=[...workDays()].filter(k=>kts(k)>=mon&&kts(k)<end).length,goal=S.plan.sched.filter(x=>x!=="rest").length;
 const wd7=[...Array(7)].map((_,i)=>WH.days[dkey(mon+i*DAYMS+12*36e5)]).filter(Boolean),wa=f=>{const v=wd7.map(d=>d[f]).filter(x=>x!=null);return v.length?avg(v):null};
 return{mon,end,ss,wk,sets,reps,min,days,goal,rec:wa("rec"),hrv:wa("hrv"),rhr:wa("rhr"),slp:wa("slp"),strain:wa("strain")}}
 function reportView(){const W=weekData(repW),P=weekData(repW-1);
@@ -1181,7 +1190,17 @@ ${row("rem_rep","Weekly report (Sunday 19:00)",r.rep)}${row("rem_lock","Rest tim
 const MAIN_URL="https://clonekiddo.github.io/leverage-app/";
 
 // ===== events for the new screens (called first by the shared handlers) =====
+function cardioSheet(){app.querySelectorAll(".sheetbg,.sheet").forEach(x=>x.remove());
+app.insertAdjacentHTML("beforeend",`<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="Log a run or soccer"><h2>Log your leg day</h2><p>A run or a soccer game counts as your training day.</p>
+<div class="cseg"><button data-csp="Running" aria-pressed="true">🏃 Run</button><button data-csp="Soccer" aria-pressed="false">⚽ Soccer</button></div>
+<label class="small" for="cmin">How many minutes?</label><input id="cmin" inputmode="numeric" value="30" style="text-align:center;font-size:20px;max-width:160px;margin:4px auto 0;display:block">
+<button class="go" id="csave" style="margin-top:16px">Save</button><button class="ghost" data-bclose="1" style="width:100%;margin-top:6px">Cancel</button></div>`)}
 function hClick(b,id){
+if(id==="logcardio"){cardioSheet();return true}
+if(b.dataset.csp){app.querySelectorAll("[data-csp]").forEach(x=>x.setAttribute("aria-pressed",x===b));const m=$("#cmin");if(m&&!m._ed)m.value=b.dataset.csp==="Soccer"?60:30;return true}
+if(id==="csave"){const sp=(app.querySelector("[data-csp][aria-pressed=true]")||{}).dataset?.csp||"Running",min=parseInt(($("#cmin")||{}).value);
+if(!(min>=5&&min<=300))return toast("Enter the minutes (5 to 300)"),true;const end=Date.now(),ses={id:"c"+end,k:"legs",mode:"cardio",cardio:sp,name:sp,start:end-min*60000,end,str:[],sets:{},types:{},warm:{},kg:{},skills:{},skl:{},skn:{},fin:null,blk:{},feel:0,note:""};
+S.sessions.push(ses);saveL();putSes(ses);const nw=checkAch();closeSheet();toast(nw.length?"New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅":`${sp} saved ✓ Leg day done`);setTimeout(()=>quiet(render),210);return true}
 if(id==="hsync"){const a=whoopSync(true);if(HC.on&&NATIVE&&NATIVE.healthRead)NATIVE.healthRead(400);if(!a&&!HC.on)toast("Nothing to refresh yet");else if(!a)toast("Refreshing Google Health…");else toast("Syncing WHOOP…");return true}
 if(b.dataset.hr){hRange=+b.dataset.hr;quiet(healthView);return true}
 if(b.dataset.o2==="whoop"){view="plan";OPEN.add("set");render();setTimeout(()=>{const c=$("#whoopcard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60);return true}
