@@ -582,20 +582,35 @@ function trophyState(sec){const ts=TRACKS.filter(t=>secOf(t)===sec),tot=ts.reduc
 const m=!got?0:f>=1?5:f>=.75?4:f>=.5?3:f>=.25?2:1,nextAt=m<5?Math.max(1,Math.ceil(TFR[m+1]*tot)):null;return{ts,tot,got,f,m,nextAt}}
 const STAR5=(cx,cy,R,r)=>{let d="";for(let i=0;i<10;i++){const a=Math.PI*i/5-Math.PI/2,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(1)+" "+(cy+q*Math.sin(a)).toFixed(1)}return d+"Z"};
 const TTOP={
-Consistency:{top:"M36 42h28l-8 36H44z M50 3c6 10 16 16 16 27a16 16 0 0 1-32 0c0-8 5-12 8-18 1 6 4 9 7 10-1-8 0-13 1-19z",deco:'<path d="M41 52h18" stroke="#000" stroke-opacity=".18" stroke-width="3"/>'},
-Workouts:{top:"M28 10h44v18c0 18-10 30-22 30S28 46 28 28z M46 56h8v22h-8z",deco:'<path d="M28 15H17c0 15 7 21 13 23M72 15h11c0 15-7 21-13 23" fill="none" stroke="url(#G)" stroke-width="5" stroke-linecap="round"/>'},
-Exercises:{top:"M8 12h15v44H8z M77 12h15v44H77z M24 19h9v30h-9z M67 19h9v30h-9z M33 29h34v10H33z M44 39h12v39H44z",deco:""},
-Skills:{top:STAR5(50,32,30,13)+" M46 54h8v24h-8z",deco:""},
-Body:{top:"M50 5c10 17 25 29 25 45a25 25 0 0 1-50 0c0-16 15-28 25-45z M46 74h8v4h-8z",deco:""},
-Heart:{top:"M50 70C30 56 17 45 17 30 17 19 25 11 35 11c6 0 12 3 15 9 3-6 9-9 15-9 10 0 18 8 18 19 0 15-13 26-33 40z M46 68h8v10h-8z",deco:""}};
+Consistency:{top:"M36 42h28l-8 36H44z M50 3c6 10 16 16 16 27a16 16 0 0 1-32 0c0-8 5-12 8-18 1 6 4 9 7 10-1-8 0-13 1-19z",deco:'<path d="M41 52h18" stroke="#000" stroke-opacity=".18" stroke-width="3"/>',
+det:'<path d="M50 15c3 6 8 9 8 16a8 8 0 0 1-16 0c0-4 2-7 4-10 1 3 2 5 4 6 0-4-.5-8 0-12z" fill="#fff" fill-opacity=".28"/><path d="M38 47h24M40 60h20" stroke="#000" stroke-opacity=".2" stroke-width="1.4"/>',gem:[50,66]},
+Workouts:{top:"M28 10h44v18c0 18-10 30-22 30S28 46 28 28z M46 56h8v22h-8z",deco:'<path d="M28 15H17c0 15 7 21 13 23M72 15h11c0 15-7 21-13 23" fill="none" stroke="url(#G)" stroke-width="5" stroke-linecap="round"/>',
+det:'<path d="M28 14h44" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/><path d="M30 22h40M46 64h8M46 70h8" stroke="#000" stroke-opacity=".18" stroke-width="1.4"/><path d="M36 26c0 10 4 18 10 22" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>',gem:[50,32]},
+Exercises:{top:"M8 12h15v44H8z M77 12h15v44H77z M24 19h9v30h-9z M67 19h9v30h-9z M33 29h34v10H33z M44 39h12v39H44z",deco:"",
+det:'<path d="M37 30v8M41 30v8M45 30v8M55 30v8M59 30v8M63 30v8" stroke="#000" stroke-opacity=".22" stroke-width="1.2"/><path d="M11 16v36M80 16v36" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/><path d="M8 34h15M77 34h15" stroke="#000" stroke-opacity=".18" stroke-width="1.4"/>',gem:[50,58]},
+Skills:{top:STAR5(50,32,30,13)+" M46 54h8v24h-8z",deco:"",det:'<path d="'+STAR5(50,33,17,7.5)+'" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.4"/><path d="M50 2v24M21 23l22 8M79 23l-22 8" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/>',gem:[50,33]},
+Body:{top:"M50 5c10 17 25 29 25 45a25 25 0 0 1-50 0c0-16 15-28 25-45z M46 74h8v4h-8z",deco:"",det:'<path d="M27 52c4-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 10 1M28 61c4-3 8-3 12 0s8 3 12 0 8-3 12 0 6 2 8 1" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.4"/><path d="M38 40c-3 6-4 12-3 18" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>',gem:[50,48]},
+Heart:{top:"M50 70C30 56 17 45 17 30 17 19 25 11 35 11c6 0 12 3 15 9 3-6 9-9 15-9 10 0 18 8 18 19 0 15-13 26-33 40z M46 68h8v10h-8z",deco:"",det:'<path d="M20 36h13l4-8 5 15 4-11 3 4h31" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',gem:[50,52]}};
+const GEM=(m,x,y,id)=>m===3?`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" fill-opacity=".85" stroke="#000" stroke-opacity=".25"/><circle cx="${x-1.1}" cy="${y-1.1}" r="1.1" fill="#fff"/>`
+:m===4?`<path d="M${x} ${y-5}l4.2 5-4.2 5-4.2-5z" fill="#fff" fill-opacity=".9" stroke="#000" stroke-opacity=".25"/><path d="M${x} ${y-5}v10M${x-4.2} ${y}h8.4" stroke="url(#${id})" stroke-width=".8"/>`
+:m===5?`<path d="${STAR5(x,y,5.5,2.4)}" fill="#fff" stroke="#000" stroke-opacity=".2"/>`:"";
 let TRID=0;
-function trophy(sec,q,size=64){const T=TTOP[sec]||TTOP.Workouts,id="tr"+(TRID++),M=TMAT[q.m],fy=(80-76*q.f).toFixed(1),on=q.got>0;
-return `<svg class="trophy${on?"":" locked"}" width="${size}" height="${Math.round(size*1.2)}" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${M.c[0]}"/><stop offset="1" stop-color="${M.c[1]}"/></linearGradient><clipPath id="${id}f"><rect x="0" y="${fy}" width="100" height="${(120-fy).toFixed(1)}"/></clipPath></defs>
+function trophy(sec,q,size=64){const T=TTOP[sec]||TTOP.Workouts,id="tr"+(TRID++),M=TMAT[q.m],fy=(80-76*q.f).toFixed(1),on=q.got>0,small=size<44,fyn=+fy;
+const wave=on&&q.f>0&&q.f<1?`<path d="M0 ${fyn}c6-2.4 12-2.4 18 0s12 2.4 18 0 12-2.4 18 0 12 2.4 18 0 12-2.4 18 0 6 2 10 1" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/>`:"";
+return `<svg class="trophy${on?"":" locked"}" width="${size}" height="${Math.round(size*1.2)}" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${M.c[0]}"/><stop offset="1" stop-color="${M.c[1]}"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><clipPath id="${id}f"><rect x="0" y="${fy}" width="100" height="${(120-fyn).toFixed(1)}"/></clipPath><clipPath id="${id}s"><path d="${T.top}"/></clipPath></defs>
 ${q.m===5?`<g stroke="${M.c[0]}" stroke-width="2" stroke-linecap="round" opacity=".8">${[[50,0,50,-6],[10,20,4,16],[90,20,96,16],[14,56,8,58],[86,56,92,58]].map(l=>`<path d="M${l[0]} ${l[1]+4}L${l[2]} ${l[3]+4}"/>`).join("")}</g>`:""}
 <path d="${T.top}" fill="#ffffff12" stroke="#ffffff2e" stroke-width="1.5"/>
-<g clip-path="url(#${id}f)">${T.deco.replace(/url\(#G\)/g,`url(#${id})`)}<path d="${T.top}" fill="url(#${id})"/><ellipse cx="38" cy="26" rx="10" ry="18" fill="#fff" fill-opacity=".2" transform="rotate(-20 38 26)"/></g>
-<path d="M38 78h24l3 8H35z" fill="${on?`url(#${id})`:"#ffffff1f"}"/><rect x="24" y="86" width="52" height="24" rx="4" fill="${on?`url(#${id})`:"#ffffff1a"}"/><rect x="31" y="92" width="38" height="12" rx="2" fill="#000" fill-opacity=".22"/>
-<text x="50" y="101.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" fill-opacity="${on?.95:.5}" font-family="Space Grotesk,sans-serif">${q.got}/${q.tot}</text></svg>`}
+<g clip-path="url(#${id}f)">${T.deco.replace(/url\(#G\)/g,`url(#${id})`)}<path d="${T.top}" fill="url(#${id})"/><g clip-path="url(#${id}s)">${small?"":T.det||""}<path d="${T.top}" fill="url(#${id}b)"/></g><ellipse cx="38" cy="26" rx="10" ry="18" fill="#fff" fill-opacity=".2" transform="rotate(-20 38 26)"/></g>
+<g clip-path="url(#${id}s)">${wave}</g>
+${on?`<path d="${T.top}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/>`:""}
+${q.m>=3&&T.gem&&!small&&T.gem[1]-4>=fyn?GEM(q.m,T.gem[0],T.gem[1],id):""}
+<path d="M38 78h24l3 8H35z" fill="${on?`url(#${id})`:"#ffffff1f"}"/>${on?`<path d="M38 78h24l3 8H35z" fill="url(#${id}b)"/>`:""}
+<ellipse cx="50" cy="78" rx="${on?9:8}" ry="2.2" fill="${on?`url(#${id})`:"#ffffff26"}" stroke="#000" stroke-opacity=".2" stroke-width=".8"/>
+<rect x="24" y="86" width="52" height="24" rx="4" fill="${on?`url(#${id})`:"#ffffff1a"}"/>${on?`<rect x="24" y="86" width="52" height="24" rx="4" fill="url(#${id}b)"/><path d="M27 87.5h46" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>`:""}<rect x="20" y="108" width="60" height="5" rx="2" fill="${on?`url(#${id})`:"#ffffff14"}"/>${on?`<rect x="20" y="108" width="60" height="5" rx="2" fill="#000" fill-opacity=".25"/>`:""}
+<rect x="31" y="90" width="38" height="12" rx="2" fill="#000" fill-opacity=".22" stroke="#fff" stroke-opacity="${on?.25:.08}" stroke-width=".8"/>
+<text x="50" y="99.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" fill-opacity="${on?.95:.5}" font-family="Space Grotesk,sans-serif">${q.got}/${q.tot}</text>
+${on&&!small?`<g fill="#fff" fill-opacity=".85">${Array.from({length:q.m},(_,i)=>`<circle cx="${(50+(i-(q.m-1)/2)*5).toFixed(1)}" cy="105.2" r="1.3"/>`).join("")}</g>`:""}
+${q.m>=4?`<g opacity=".95">${SPK(82,10,small?7:5)}${q.m===5&&!small?SPK(16,42,3.5):""}</g>`:""}</svg>`}
 function trophySheet(sec){const q=trophyState(sec),nx=q.m<5?TMAT[q.m+1].n:null;
 return `<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${sec} trophy">${trophy(sec,q,110)}<div class="tierpill" style="background:${q.got?TMAT[q.m].c[0]+"33":"#ffffff14"};color:${q.got?TMAT[q.m].c[0]:"var(--mut)"}">${TMAT[q.m].n} · ${q.got} of ${q.tot} levels</div><h2>${sec} trophy</h2>
 <p class="small" style="margin:0">${nx?`${q.nextAt-q.got} more level${q.nextAt-q.got===1?"":"s"} to turn it <b style="color:var(--ink)">${nx}</b>. Every badge level you earn here fills it up.`:"Fully filled: every level in this section unlocked. Legendary."}</p>
@@ -612,10 +627,29 @@ function checkAch(){const nw=[];S.ach=S.ach||{};const m0=SECTIONS.map(x=>trophyS
 const xp=()=>Object.keys(S.ach||{}).reduce((a,id)=>a+(BID[id]?TIER[BID[id].t].xp:0),0);
 function lvl(){const x=xp();let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{x,name:LEVELS[i][1],i,next:nx?nx[1]:null,p:nx?(x-LEVELS[i][0])/(nx[0]-LEVELS[i][0]):1,need:nx?nx[0]-x:0}}
 let MID=0;
-function medal(b,earned,size=64){const T=TIER[b.t],id="md"+(MID++),c=earned?T.c:["#d7d9de","#9da1a8"],T0=TRK_OF[b.id]||{sh:"hex",ic:()=>CATS()[b.c]},sh=SHP[T0.sh]||SHP.hex,ks=T0.sh==="flame"||T0.sh==="drop"||T0.sh==="heart"?1.65:2;
-return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>
-<clipPath id="${id}c"><path d="${sh}"/></clipPath><path d="${sh}" fill="url(#${id})"/><g clip-path="url(#${id}c)"><path d="${sh}" transform="translate(50 52) scale(.8) translate(-50 -50)" fill="#000" fill-opacity=".17"/><ellipse cx="34" cy="14" rx="52" ry="22" fill="#fff" fill-opacity=".2"/></g>
-<g transform="translate(${50-12*ks} ${(T0.sh==="flame"||T0.sh==="drop"?56:T0.sh==="heart"?47:T0.sh==="mon"?46:50)-12*ks}) scale(${ks})" fill="none" stroke="#fff" stroke-width="${(2.1*2/ks).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${T0.ic()}</g>
+// themed background pattern per badge shape (drawn very faintly inside the shape)
+const PAT=(()=>{const L=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const rays=(n,r1,r2)=>L(n,i=>{const a=2*Math.PI*i/n;return `M${(50+r1*Math.cos(a)).toFixed(1)} ${(50+r1*Math.sin(a)).toFixed(1)}L${(50+r2*Math.cos(a)).toFixed(1)} ${(50+r2*Math.sin(a)).toFixed(1)}`});
+const hexg=L(42,i=>{const c=i%7,r=Math.floor(i/7),x=8+c*14+(r%2?7:0),y=10+r*13;return `M${x} ${y-7}l6 3.5v7l-6 3.5-6-3.5v-7z`});
+const rings=(...r)=>r.map(q=>`M${50-q} 50a${q} ${q} 0 1 0 ${2*q} 0a${q} ${q} 0 1 0 ${-2*q} 0`).join("");
+const waves=y0=>L(6,i=>{const y=y0+i*9;return `M0 ${y}c8-4 17-4 25 0s17 4 25 0 17-4 25 0 17 4 25 0`});
+const stripes=L(14,i=>`M${-40+i*10} 100l60-100`);
+return{hex:hexg,flame:L(9,i=>`M${[28,38,62,72,45,57,33,67,50][i]} ${[70,58,62,74,82,78,84,86,64][i]}h0`),cal:L(8,i=>`M8 ${24+i*10}h84M${14+i*12} 12v84`),
+sun:rays(32,22,48),plate:rings(24,32,40),circle:rays(24,34,44)+rings(30),shield:L(6,i=>`M12 ${20+i*14}l38 12 38-12`),pill:stripes,oct:stripes,
+star:rays(16,14,48),drop:waves(44),heart:rings(14,24,34,44),mon:L(10,i=>`M4 ${18+i*6}h92`),lung:waves(30)}})();
+const SPK=(x,y,r)=>`<path d="M${x} ${y-r}C${x+r*.18} ${y-r*.18} ${x+r*.18} ${y-r*.18} ${x+r} ${y}C${x+r*.18} ${y+r*.18} ${x+r*.18} ${y+r*.18} ${x} ${y+r}C${x-r*.18} ${y+r*.18} ${x-r*.18} ${y+r*.18} ${x-r} ${y}C${x-r*.18} ${y-r*.18} ${x-r*.18} ${y-r*.18} ${x} ${y-r}z" fill="#fff"/>`;
+const PIPY={mon:71,heart:79,flame:87,drop:87,lung:86,cal:85,pill:84};
+function medal(b,earned,size=64){const T=TIER[b.t],id="md"+(MID++),c=earned?T.c:["#d7d9de","#9da1a8"],T0=TRK_OF[b.id]||{sh:"hex",ic:()=>CATS()[b.c]},sk=SHP[T0.sh]?T0.sh:"hex",sh=SHP[sk],ks=sk==="flame"||sk==="drop"||sk==="heart"?1.65:2,
+iy=(sk==="flame"||sk==="drop"?56:sk==="heart"?47:sk==="mon"?46:50)-12*ks,ix=50-12*ks,sw=(2.1*2/ks).toFixed(2),ti="bsgpl".indexOf(b.t)+1,small=size<44,py=PIPY[sk]||84;
+const pat=PAT[sk]||"",patW=sk==="flame"?3.2:1;
+return `<svg class="medal${earned?"":" locked"}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<clipPath id="${id}c"><path d="${sh}"/></clipPath></defs><path d="${sh}" fill="url(#${id})"/>
+<g clip-path="url(#${id}c)">${small?"":`<path d="${pat}" fill="none" stroke="#fff" stroke-opacity="${earned?.13:.08}" stroke-width="${patW}" stroke-linecap="round"/>`}<path d="${sh}" transform="translate(50 52) scale(.8) translate(-50 -50)" fill="#000" fill-opacity=".17" stroke="#fff" stroke-opacity=".22" stroke-width="1.4"/><ellipse cx="34" cy="14" rx="52" ry="22" fill="#fff" fill-opacity=".2"/></g>
+<path d="${sh}" fill="none" stroke="url(#${id}r)" stroke-width="2.4"/>
+${small?"":`<g transform="translate(${ix} ${iy+1.4}) scale(${ks})" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${T0.ic()}</g>`}
+<g transform="translate(${ix} ${iy}) scale(${ks})" fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${T0.ic()}</g>
+${earned&&!small?`<g fill="#fff" fill-opacity=".9">${Array.from({length:ti},(_,i)=>`<circle cx="${(50+(i-(ti-1)/2)*6.2).toFixed(1)}" cy="${py}" r="1.9"/>`).join("")}</g>`:""}
+${earned&&ti>=4?`<g opacity=".95">${SPK(80,17,small?7:5.5)}${ti===5&&!small?SPK(20,30,3.5):""}</g>`:""}
 ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill="#6b6f76"/><path d="M8.5 13h9v7h-9zM10.5 13v-2.5a2.5 2.5 0 0 1 5 0V13" fill="none" stroke="#fff" stroke-width="2"/></g>`}${b.t==="l"&&earned?`<circle cx="50" cy="50" r="46" fill="none" stroke="url(#${id})" stroke-width="2" stroke-dasharray="2 5" opacity=".9"/>`:""}</svg>`}
 const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
 function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;if(b.u==="tmin"){const v=Math.round(s.v||0);return `${Math.floor(v/60)}:${String(v%60).padStart(2,"0")} / 10:00 min in total`}if(b.u==="cyc")return s.v==null?"No cycle started yet":`Best cycle: ${s.v}% · goal ${b.g}%`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
