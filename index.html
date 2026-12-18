@@ -1403,7 +1403,7 @@ return `<div class="sec">Notifications</div>${ok?"":`<div class="card tip" style
 <div class="list">${row("rem_on","Training-day reminder",r.on,`<input type="time" id="rem_t1" value="${esc(r.t1)}" style="width:128px;min-height:40px;padding:0 8px" aria-label="Reminder time">`)}
 ${row("rem_t2on","Nudge if I haven't trained yet",r.t2on,`<input type="time" id="rem_t2" value="${esc(r.t2)}" style="width:128px;min-height:40px;padding:0 8px" aria-label="Nudge time">`)}
 ${row("rem_rep","Weekly report (Sunday 19:00)",r.rep)}${row("rem_lock","Rest timer on the lock screen",r.lock)}</div>
-<p class="small" style="margin:8px 4px 0">Reminders only come on training days, and not at all once you've trained that day.</p>
+<p class="small" style="margin:8px 4px 0">Reminders only come on training days, and not at all once you've trained that day.</p>${ok?`<button class="ghost" id="notiftest" style="margin-top:10px;width:100%;min-height:44px">Send a test notification</button>`:""}
 <div class="sec">Home-screen widget</div><div class="card"><p class="small" style="margin:0">Touch and hold an empty spot on your home screen → <b>Widgets</b> → <b>Leverage</b>, and drag it onto your screen. It shows today's workout, your streak, the week and your recovery.</p></div>`}
 const MAIN_URL="https://clonekiddo.github.io/leverage-app/";
 
@@ -1466,6 +1466,7 @@ if(id==="whsync"){if(!whoopSync(true))toast("Already syncing…");else toast("Sy
 if(id==="whout"){if(b.dataset.sure){NATIVE.whoopDisconnect();WH={days:{},wo:[],at:0,body:null};saveWH();pushNative(true)}else{b.dataset.sure=1;b.textContent="Tap again to disconnect"}return true}
 if(id==="whcopy"){copy(Whoop_REDIRECT());return true}
 if(id==="notifon"){NATIVE.notifRequest();return true}
+if(id==="notiftest"){if(!notifOK()){NATIVE.notifRequest();return true}try{NATIVE.restStart(Date.now()+10000,"Test from Leverage ✓","Notifications work. Leave the app now: a second one arrives in 10 seconds.")}catch(e){}toast("Sent. Check your notifications, then leave the app for the second one.");return true}
 if(id==="rw-"){repW--;reportView();scrollTo(0,0);return true}
 if(id==="rw+"){repW=Math.min(0,repW+1);reportView();scrollTo(0,0);return true}
 if(id==="cprep"){copy(reportText());return true}
