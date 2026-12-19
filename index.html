@@ -323,6 +323,13 @@ const SK=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const TESTS=[["Max push-ups","r"],["Max pull-ups","r"],["Max dips","r"],["Max hollow body hold","t"],["Max dead hang","t"]];
 const DAYMS=864e5,mondayOf=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return +d};
 function cyc(ts=Date.now()){const w=Math.max(0,Math.round((mondayOf(ts)-S.prog.start)/(7*DAYMS)));return{n:Math.floor(w/6)+1,wk:w%6+1,deload:w%6===5}}
+const cbOn=()=>!!(S.prog&&S.prog.cb&&Date.now()<S.prog.cb+7*DAYMS&&Date.now()>=(S.prog.cbAt||0));
+const easy=m=>m==="deload"||m==="back";
+function restartCycle(){snap("Restarted cycle");const now=Date.now(),wdx=(new Date(now).getDay()+6)%7,st=wdx<=3?mondayOf(now):mondayOf(now)+7*DAYMS;S.prog.start=st;S.prog.cb=st;S.prog.cbAt=now;savePlan()}
+function cbCardHTML(){if(cbOn()){const left=Math.max(1,Math.ceil((S.prog.cb+7*DAYMS-Date.now())/DAYMS));return `<div class="card tip" style="margin-bottom:10px;border-color:#14c8ff55"><span class="tic" style="background:#14c8ff22;color:#14c8ff">${ico("bolt",20)}</span><div><b>Comeback week</b><p>Easy start: half the sets, 2 skill sets and no finisher, ${left} more day${left===1?"":"s"}. After that the cycle continues as normal.</p></div></div>`}
+const lt=lastTrain();if(!lt)return"";const gap=Math.floor((new Date().setHours(12,0,0,0)-lt)/DAYMS);if(gap<10||(S.set.cbNo||0)>lt||(S.prog.cbAt||0)>lt)return"";
+return `<div class="card tip" style="margin-bottom:10px;border-color:#c8ff3e55"><span class="tic y">${ico("flame",20)}</span><div><b>Welcome back! It's been ${gap} days</b><p>Restart your cycle at week 1 with an easy comeback week (half the sets) so you can build back up without getting wrecked.</p><div class="row" style="margin-top:10px;gap:8px"><button class="go" id="cbgo" style="min-height:44px;flex:1">Restart cycle</button><button class="ghost" id="cbno" style="min-height:44px">Not now</button></div></div></div>`}
+function lastTrain(){let m=0;workDays().forEach(k=>{const t=kts(k);if(t>m)m=t});return m}
 const testDone=()=>S.sessions.some(s=>s.mode==="test"&&s.start>=mondayOf(Date.now()));
 const xtra=i=>(S.plan.xtra||[])[i]||{sk:[]};
 const skStep=id=>{const s=SK[id];return s.st[Math.min(S.sk[id]||0,s.st.length-1)]};
@@ -355,8 +362,8 @@ const amt=(t,v)=>t==="t"?(v>=60?fmt(v)+" min":v+" s"):v+" reps";
 const allEx=()=>{const m=new Map();KEYS.forEach(k=>S.plan.days[k].ex.forEach(e=>{if(!m.has(e[0]))m.set(e[0],{e,k})}));S.sessions.forEach(s=>Object.keys(s.sets).forEach(n=>{if(!m.has(n))m.set(n,{e:[n,(s.types||{})[n]||"r"],k:s.k})}));return m};
 const typeOf=n=>{const x=allEx().get(n);return x?x.e[1]:"r"};
 const isWorkout=s=>Object.keys(s.sets||{}).length>0;
-function snap(label,ses){UNDO.push({label,plan:clone(S.plan),ses:ses?clone(ses):null});if(UNDO.length>30)UNDO.shift();saveU()}
-function undo(){const u=UNDO.pop();document.querySelectorAll(".toast").forEach(t=>t.remove());if(!u)return toast("Nothing to undo");S.plan=u.plan;
+function snap(label,ses){UNDO.push({label,plan:clone(S.plan),prog:clone(S.prog),ses:ses?clone(ses):null});if(UNDO.length>30)UNDO.shift();saveU()}
+function undo(){const u=UNDO.pop();document.querySelectorAll(".toast").forEach(t=>t.remove());if(!u)return toast("Nothing to undo");S.plan=u.plan;if(u.prog)S.prog=u.prog;
 if(u.ses){S.sessions.push(u.ses);S.sessions.sort((a,b)=>a.start-b.start);putSes(u.ses)}savePlan();saveU();toast("Undone: "+u.label);if(view==="ses")view="prog";render()}
 function toastU(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.innerHTML=`<span>${esc(t)}</span><button id="undo">Undo</button>`;document.body.appendChild(d);bye(d,6000)}
 function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);bye(d,1800)}
@@ -799,17 +806,17 @@ return `<button class="card nextb" data-bd="${c.b.id}">${medal(c.b,false,44)}<sp
 function home(){const ti=todayIdx(),di=pick==null?ti:pick,k=S.plan.sched[di],d=S.plan.days[k],st=streaks(),w=week(),wdays=workDays();
 const mon=new Date(w.mon);const strip=S.plan.sched.map((x,i)=>{const dd=new Date(+mon+i*864e5);const done=wdays.has(dkey(dd));
 return `<button class="${done?"dn ":""}${x==="rest"?"rs ":""}${i===ti?"td ":""}${i===di?"sel":""}" data-pick="${i}">${DN[i]}<b>${esc(S.plan.days[x].name.split(" ")[0])}</b><i></i></button>`}).join("");
-const TR=(whToday()||{}).rec??null,CD=cardioByDay().get(dkey(+mon+di*864e5+12*36e5))||null,C=cyc(),X=xtra(di),testDay=C.deload&&!testDone()&&k!=="rest",mode=testDay?"test":C.deload&&k!=="rest"?"deload":"normal",steps=buildSteps(k,mode,di),hr=new Date().getHours(),greet=hr<6?"Late session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
+const TR=(whToday()||{}).rec??null,CD=cardioByDay().get(dkey(+mon+di*864e5+12*36e5))||null,C=cyc(),X=xtra(di),testDay=C.deload&&!testDone()&&k!=="rest",mode=testDay?"test":C.deload&&k!=="rest"?"deload":cbOn()&&k!=="rest"?"back":"normal",steps=buildSteps(k,mode,di),hr=new Date().getHours(),greet=hr<6?"Late session":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
 const wsets=DN.map((x,i)=>S.sessions.filter(s=>dkey(s.start)===dkey(+mon+i*864e5)).reduce((a,s)=>a+Object.values(s.sets).flat().length,0)),wtot=wsets.reduce((a,b)=>a+b,0);
 const ring=(v,max)=>{const p=Math.min(1,v/max);return `<svg viewBox="0 0 36 36" class="mring"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#c8ff3e" stroke-width="4" stroke-linecap="round" stroke-opacity="${p>0?1:0}" stroke-dasharray="${(94.2*p).toFixed(1)} 94.2" transform="rotate(-90 18 18)"/></svg>`};
 let h=`<div class="hd"><div><div class="small">${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</div><h1>${greet}</h1></div><span class="chip fl">${ico("flame",16)} ${st.cur}</span></div>
 <div class="hero${k==="rest"?" calm":""}"><div class="glow"></div>
-<span class="tag">${di===ti?"Today":DN[di]} · Cycle ${C.n} · Week ${C.wk}/6 · ${C.deload?(testDay?"Test week":"Recovery week"):"Build"}</span><div class="day">${testDay?"Test day":esc(d.name)}</div>
+<span class="tag">${di===ti?"Today":DN[di]} · Cycle ${C.n} · Week ${C.wk}/6 · ${C.deload?(testDay?"Test week":"Recovery week"):cbOn()?"Comeback week":"Build"}</span><div class="day">${testDay?"Test day":esc(d.name)}</div>
 <div class="hchips"><span>${ico("clock",15)} ${estSteps(steps)} min</span><span>${ico("list",15)} ${testDay?TESTS.length+" tests + skills":d.ex.length?d.ex.length+" exercises":d.stretch.length+" stretches"}</span>${(X.sk||[]).length&&k!=="rest"&&!testDay?`<span>${ico("target",15)} ${(X.sk||[]).map(i=>SK[i]?SK[i].name:"").join(" + ")}</span>`:""}</div>
 <div class="mus">${(testDay?FOCUS.test:FOCUS[k]||[]).map(m=>`<span>${m}</span>`).join("")}${di===ti&&TR!=null?`<span style="color:${ZC[zone(TR)]};border-color:${ZC[zone(TR)]}66">Recovery ${TR}%</span>`:""}</div>
-<button class="go${k==="rest"?" teal":""}" id="start" data-k="${k}" data-mode="${mode}" data-di="${di}">${R?"Continue "+esc(R.name||""):testDay?"Start test day":mode==="deload"?"Start recovery workout":d.ex.length?"Start workout":"Start stretching"} →</button>
+<button class="go${k==="rest"?" teal":""}" id="start" data-k="${k}" data-mode="${mode}" data-di="${di}">${R?"Continue "+esc(R.name||""):testDay?"Start test day":mode==="deload"?"Start recovery workout":mode==="back"?"Start comeback workout":d.ex.length?"Start workout":"Start stretching"} →</button>
 ${R?"":`${CD?`<div class="cdone"><span>✓ ${CD.sp==="Soccer"?"⚽":"🏃"} ${CD.sp}${CD.min?` · ${CD.min} min`:""} counts as ${k==="legs"?"leg day":"a training day"}${CD.manual?"":" (from WHOOP)"}</span><button class="cdx" data-cdx="${CD.manual?"s:"+CD.sid:"w:"+CD.wid}" aria-label="Don't count this">Remove</button></div>`:""}<div class="qrow">${k==="legs"&&!CD&&di===ti?`<button id="logcardio">🏃 Ran or played soccer instead</button>`:""}${testDay?`<button data-k="${k}" data-mode="deload" data-di="${di}">Recovery workout instead</button>`:d.ex.length&&k!=="full"?`<button data-k="${k}" data-mode="quick" data-di="${di}">⚡ 20-min version</button>`:""}${k!=="full"?`<button data-k="full" data-mode="normal" data-di="${di}">Quick full body</button>`:""}</div>`}</div>
-${di===ti&&k!=="rest"&&TR!=null&&!R?readiness(TR,zone(TR)==="r"&&!testDay?`<div class="row" style="margin-top:10px"><button data-k="${k}" data-mode="deload" data-di="${di}" style="min-height:44px">Recovery version</button><button data-k="${k}" data-mode="quick" data-di="${di}" style="min-height:44px">20-min version</button></div>`:""):""}${remPromptHTML()}${C.deload?`<div class="card tip"><span class="tic">${ico("target",20)}</span><div><b>${testDay?"Week 6: test week":"Week 6: recovery week"}</b><p>${testDay?"Start with your test day: one max set per exercise and a max attempt on each skill. After that, the rest of this week has half the sets so your body recovers before the next cycle.":"Half the sets and no finishers this week. Your body gets stronger while it recovers. Next week a new cycle starts."}</p></div></div>`:""}
+${di===ti&&!R?cbCardHTML():""}${di===ti&&k!=="rest"&&TR!=null&&!R?readiness(TR,zone(TR)==="r"&&!testDay?`<div class="row" style="margin-top:10px"><button data-k="${k}" data-mode="deload" data-di="${di}" style="min-height:44px">Recovery version</button><button data-k="${k}" data-mode="quick" data-di="${di}" style="min-height:44px">20-min version</button></div>`:""):""}${remPromptHTML()}${C.deload?`<div class="card tip"><span class="tic">${ico("target",20)}</span><div><b>${testDay?"Week 6: test week":"Week 6: recovery week"}</b><p>${testDay?"Start with your test day: one max set per exercise and a max attempt on each skill. After that, the rest of this week has half the sets so your body recovers before the next cycle.":"Half the sets and no finishers this week. Your body gets stronger while it recovers. Next week a new cycle starts."}</p></div></div>`:""}
 <div class="strip">${strip}</div>
 <div class="tiles"><div class="card tile">${ring(w.done,w.goal)}<div><div class="num"><span data-count="${w.done}">${w.done}</span>/${w.goal}</div><div class="lab">Week goal</div></div></div>
 <div class="card tile"><span class="tic fl">${ico("flame",20)}</span><div><div class="num" data-count="${st.cur}">${st.cur}</div><div class="lab">Streak · best ${st.best}</div></div></div>
@@ -825,9 +832,9 @@ let n=0,h=`<div class="sec">${testDay?"Test day":"Today's session"}</div>`;
 const smin=Math.round(d.stretch.reduce((a,s)=>a+(s[1]==="t"?s[2]:s[2]*3),0)/60);
 if(testDay)return h+blk(++n,"",`Max tests`,`${TESTS.length} tests + one max attempt per skill`,`<div class="list">${TESTS.map(([t,u])=>row(t,"One all-out set · rest 2.5 min",u==="t"?"max s":"max reps",false,`data-exd="${esc(t)}"`)).join("")}</div>`);
 if(d.stretch.length)h+=blk(++n,"",k==="rest"?"Stretching":"Warm-up",`${d.stretch.length} moves · ${smin} min`,`<div class="list">${d.stretch.map(s=>row(s[0],esc(s[3]||""),amt(s[1],s[2]),true,`data-exd="${esc(s[0])}" data-st="1"`)).join("")}</div>`,k==="rest","s");
-const sks=(X.sk||[]).filter(i=>SK[i]);if(sks.length&&k!=="rest"&&k!=="full")h+=blk(++n,"","Skill practice",`${mode==="deload"?"2 sets":(sks.length>1?"3 sets each":"4 sets")} · rest 60 s`,`<div class="list">${sks.map(i=>{const sd=SK[i],L=skStep(i),lv=S.sk[i]||0;return `<button class="it" data-skd="${i}"><span class="thumb s">${ico("target",20)}</span><span><b>${sd.name}: ${esc(L[0])}</b><span class="small">Target ${L[1]}${unitS(sd.u)} · step ${lv+1} of ${sd.st.length}</span><span class="bar" style="margin-top:6px"><i style="width:${(lv+1)/sd.st.length*100}%;background:var(--teal)"></i></span></span><span class="r">›</span></button>`}).join("")}</div>`,true,"s");
-if(d.ex.length){const sets=d.ex.reduce((a,e)=>a+(mode==="deload"?Math.ceil(targets(e[2]).length/2):targets(e[2]).length),0);
-h+=blk(++n,"","Strength",`${d.ex.length} exercises · ${sets} sets${mode==="deload"?" (half)":""}`,`<div class="list">${d.ex.map(e=>{const b=best(e[0]),L=ladder(e[0]),m=MUS[poseOf(e[0])]||[];
+const sks=(X.sk||[]).filter(i=>SK[i]);if(sks.length&&k!=="rest"&&k!=="full")h+=blk(++n,"","Skill practice",`${easy(mode)?"2 sets":(sks.length>1?"3 sets each":"4 sets")} · rest 60 s`,`<div class="list">${sks.map(i=>{const sd=SK[i],L=skStep(i),lv=S.sk[i]||0;return `<button class="it" data-skd="${i}"><span class="thumb s">${ico("target",20)}</span><span><b>${sd.name}: ${esc(L[0])}</b><span class="small">Target ${L[1]}${unitS(sd.u)} · step ${lv+1} of ${sd.st.length}</span><span class="bar" style="margin-top:6px"><i style="width:${(lv+1)/sd.st.length*100}%;background:var(--teal)"></i></span></span><span class="r">›</span></button>`}).join("")}</div>`,true,"s");
+if(d.ex.length){const sets=d.ex.reduce((a,e)=>a+(easy(mode)?Math.ceil(targets(e[2]).length/2):targets(e[2]).length),0);
+h+=blk(++n,"","Strength",`${d.ex.length} exercises · ${sets} sets${easy(mode)?" (half)":""}`,`<div class="list">${d.ex.map(e=>{const b=best(e[0]),L=ladder(e[0]),m=MUS[poseOf(e[0])]||[];
 return row(e[0],`${e[4]?"Warm-up · ":""}${targets(e[2]).length}×${[...new Set(targets(e[2]))].join("/")} ${e[1]==="t"?"sec":"reps"}${m.length?" · "+m.slice(0,2).join(", "):""}`,`${L?`<span class="lvl">Lv ${L.i+1}</span>`:""}${b!=null?"<br>PR "+b+(e[1]==="t"?"s":""):""}`,false,`data-exd="${esc(e[0])}"`)}).join("")}</div>`)}
 if(X.fin&&X.fin.t&&mode==="normal"&&k!=="rest"&&k!=="full")h+=blk(++n,"",`Finisher · ${X.fin.t==="emom"?"EMOM":"AMRAP"} ${X.fin.m} min`,esc(X.fin.x),`<p class="small" style="margin:0;padding:0 14px 14px">${X.fin.t==="emom"?"At the start of every minute do the set, rest for the rest of the minute.":"As many rounds as possible; tap +1 after each round."}</p>`,false,"f");
 return h}
@@ -844,7 +851,7 @@ function buildSteps(k,mode,di){const st=[];
 if(mode==="test"){S.plan.days.push.stretch.forEach(s=>st.push(sStep(s)));
 TESTS.forEach(([n,t])=>st.push({t:"x",kind:"test",name:n,type:t,g:"max",rest:150,j:0,of:1}));
 SKILLS.forEach(s=>{const L=skStep(s.id);st.push({t:"x",kind:"skill",sk:s.id,name:L[0],type:s.u,g:"max",tgt:L[1],rest:90,j:0,of:1})});return st}
-const d=S.plan.days[k],X=xtra(di),quick=mode==="quick",dl=mode==="deload";
+const d=S.plan.days[k],X=xtra(di),quick=mode==="quick",dl=easy(mode);
 (quick?d.stretch.slice(0,3):d.stretch).forEach(s=>st.push(sStep(s)));
 const sks=(k==="full"||k==="rest")?[]:(quick?(X.sk||[]).slice(0,1):(X.sk||[])),per=quick||dl?2:(sks.length>1?3:4);
 sks.forEach(id=>{if(!SK[id])return;const L=skStep(id);for(let j=0;j<per;j++)st.push({t:"x",kind:"skill",sk:id,lv:S.sk[id]||0,name:L[0],type:SK[id].u,g:L[1],tgt:L[1],rest:60,j,of:per})});
@@ -853,7 +860,7 @@ ex.forEach(e=>{let tg=targets(e[2]);if(quick)tg=tg.slice(0,2);if(dl)tg=tg.slice(
 tg.forEach((g,j)=>st.push({t:"x",kind:"ex",name:e[0],type:e[1],g,rest:+e[3]||0,j,of:tg.length,warm:!!+e[4]}))});
 if(X.fin&&X.fin.t&&!quick&&!dl&&k!=="full"&&k!=="rest")st.push({t:"f",fin:clone(X.fin)});return st}
 function estSteps(st){return Math.max(5,Math.round(st.reduce((a,s)=>a+(s.t==="s"?(s.type==="t"?s.amt:s.amt*3):s.t==="f"?s.fin.m*60:(s.type==="t"?(s.g==="max"?60:s.g):(s.g==="max"?45:s.g*3))+(s.rest||0)),0)/60))}
-const modeName=(k,mode)=>mode==="test"?"Test day":S.plan.days[k].name+(mode==="quick"?" · 20 min":mode==="deload"?" · recovery":"");
+const modeName=(k,mode)=>mode==="test"?"Test day":S.plan.days[k].name+(mode==="quick"?" · 20 min":mode==="deload"?" · recovery":mode==="back"?" · comeback":"");
 const NATIVE=window.AndroidApp||null;
 let lock=null;
 async function wake(){if(NATIVE){try{NATIVE.keepAwake(true)}catch(e){}return}try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
@@ -931,7 +938,7 @@ R=null;try{lock&&lock.release()}catch(e){}try{NATIVE&&NATIVE.keepAwake(false)}ca
 // ===== text summary (for WHOOP Coach or notes) =====
 const mins=ms=>Math.max(1,Math.round(ms/60000));
 function summary(s){const min=mins(s.end-s.start);if(s.cardio)return `${s.cardio}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min)\nCounted as a training day (leg day) in Leverage.`;let t=`Calisthenics – ${s.name}\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)} (${min} min total)\n`;
-if(s.cyc)t+=`Program: cycle ${s.cyc.n}, week ${s.cyc.wk} of 6${s.mode==="test"?" (test day)":s.mode==="deload"?" (recovery week)":""}\n`;
+if(s.cyc)t+=`Program: cycle ${s.cyc.n}, week ${s.cyc.wk} of 6${s.mode==="test"?" (test day)":s.mode==="deload"?" (recovery week)":s.mode==="back"?" (comeback week)":""}\n`;
 if(s.str&&s.str.length){t+=`\nWarm-up${s.wu==="yt"?" (YouTube follow-along)":""}${s.blk&&s.blk.stretch?` (${mins(s.blk.stretch)} min)`:""}:\n`+s.str.map(x=>`- ${x[0]}: ${amt(x[1],x[2])}`).join("\n")+"\n"}
 const sk=Object.entries(s.skills||{});if(sk.length){t+=`\nSkill practice${s.blk&&s.blk.skills?` (${mins(s.blk.skills)} min)`:""}:\n`;sk.forEach(([id,v])=>{const S0=SK[id],u=S0&&S0.u==="t"?"seconds":"reps";t+=`- ${S0?S0.name:id} – ${(s.skn||{})[id]||""}: ${v.join(", ")} ${u}\n`})}
 const ex=Object.entries(s.sets);if(ex.length){let reps=0,secs=0,sets=0;t+=`\n${s.mode==="test"?"Max tests":"Workout"}${s.blk&&s.blk.strength?` (${mins(s.blk.strength)} min)`:""}:\n`;
@@ -1025,7 +1032,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.
 const op=k=>OPEN.has(k)?" open":"";
 function programHTML(){const C=cyc();return `<div class="card"><div class="pgrow"><button data-pw="1" aria-label="Earlier week">‹</button><div style="text-align:center;flex:1"><div class="num" style="font-size:28px">Cycle ${C.n} · Week ${C.wk}/6</div><div class="small">${C.deload?"Test & recovery week":"Build week"} · week 6 of each cycle is test + recovery</div></div><button data-pw="-1" aria-label="Later week">›</button></div>
 <div class="wkgrid">${S.plan.sched.map((x,i)=>`<label><span>${DN[i]}</span><select data-sd="${i}">${KEYS.map(k=>`<option value="${k}"${k===x?" selected":""}>${esc(S.plan.days[k].name.split(" ")[0])}</option>`).join("")}</select></label>`).join("")}</div>
-<div class="small" style="margin-top:8px">Your streak counts the days that aren't rest.</div></div>
+<div class="small" style="margin-top:8px">Your streak counts the days that aren't rest.</div><button class="ghost" id="cbrestart" style="margin-top:12px;width:100%;min-height:44px">${cbOn()?"Comeback week is on ✓":"Restart cycle (easy comeback week)"}</button></div>
 <details class="blk" data-o="xt"${op("xt")}><summary><span class="bn">${ico("target",15)}</span><span class="bt"><b>Skills & finishers per day</b><span class="small">${S.plan.sched.map((k,i)=>k==="rest"?"":DN[i]+": "+((xtra(i).sk||[]).map(s=>SK[s]?SK[s].name:"").join(" + ")||"–")).filter(Boolean).join(" · ")}</span></span><span class="chev">›</span></summary>
 ${S.plan.sched.map((k,i)=>{if(k==="rest")return"";const X=xtra(i);return `<div class="xd"><b>${DN[i]} · ${esc(S.plan.days[k].name)}</b>
 <div class="seg sm">${SKILLS.map(sd=>`<button data-xsk="${i},${sd.id}" aria-pressed="${(X.sk||[]).includes(sd.id)}">${sd.name}</button>`).join("")}</div>
@@ -1466,6 +1473,9 @@ if(id==="whsync"){if(!whoopSync(true))toast("Already syncing…");else toast("Sy
 if(id==="whout"){if(b.dataset.sure){NATIVE.whoopDisconnect();WH={days:{},wo:[],at:0,body:null};saveWH();pushNative(true)}else{b.dataset.sure=1;b.textContent="Tap again to disconnect"}return true}
 if(id==="whcopy"){copy(Whoop_REDIRECT());return true}
 if(id==="notifon"){NATIVE.notifRequest();return true}
+if(id==="cbgo"){restartCycle();toast("Cycle restarted: comeback week is on");quiet(render);return true}
+if(id==="cbno"){S.set.cbNo=Date.now();savePlan();quiet(render);return true}
+if(id==="cbrestart"){const b=document.getElementById("cbrestart");if(cbOn())return true;if(b.dataset.sure){restartCycle();toast("Cycle restarted: comeback week is on");const y=scrollY;planView();scrollTo(0,y)}else{b.dataset.sure=1;b.textContent="Tap again to restart at week 1";b.classList.add("go");b.classList.remove("ghost")}return true}
 if(id==="notiftest"){if(!notifOK()){NATIVE.notifRequest();return true}try{NATIVE.restStart(Date.now()+10000,"Test from Leverage ✓","Notifications work. Leave the app now: a second one arrives in 10 seconds.")}catch(e){}toast("Sent. Check your notifications, then leave the app for the second one.");return true}
 if(id==="rw-"){repW--;reportView();scrollTo(0,0);return true}
 if(id==="rw+"){repW=Math.min(0,repW+1);reportView();scrollTo(0,0);return true}
