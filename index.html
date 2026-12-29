@@ -949,6 +949,38 @@ if(s.cool)t+=`\nCool-down: stretching follow-along on YouTube\n`;
 if(s.fin)t+=`\nFinisher: ${s.fin.t==="emom"?"EMOM":"AMRAP"} ${s.fin.m} min – ${s.fin.x} – ${s.fin.rounds} ${s.fin.t==="emom"?"minutes completed":"rounds"}\n`;
 if(s.feel)t+=`How it felt: ${s.feel}/5 (${["","very hard","hard","ok","good","great"][s.feel]})\n`;if(s.note)t+=`Notes: ${s.note}\n`;
 const bw=bodySeries("w").filter(b=>b.t<=s.end).slice(-1)[0],bfp=bodySeries("bf").filter(b=>b.t<=s.end).slice(-1)[0];if(bw)t+=`Bodyweight: ${bw.v} kg\n`;if(bfp)t+=`Body fat: ${bfp.v}%\n`;if((s.newAch||[]).length)t+=`New badges: ${s.newAch.map(i=>BID[i]?BID[i].n:i).join(", ")}\n`;return t.trim()}
+// WHOOP text: names matched to WHOOP's Strength Trainer library so the Coach can log it without asking.
+// [pattern, WHOOP name | [left, right] | null = nothing similar in WHOOP]
+const LR=(a,b="")=>[a+" - L"+b,a+" - R"+b];
+const WNAME=[
+[/scapular push/i,"Plank Tap"],[/scapular pull|hang$|hang\b(?!ing)/i,null],
+[/muscle-?ups?/i,"Muscle Ups"],[/diamond push/i,"Diamond Push-Up"],[/deficit.*handstand push/i,"Deficit Handstand Push-Ups"],[/handstand push/i,"Strict Handstand Push-Ups"],[/pike push/i,"Pike Push-Ups"],[/push-?ups?/i,"Push Up"],
+[/front lever rows|feet-elevated.*rows/i,"Inverted Row - Feet on Bench"],[/\brows?\b/i,"Inverted Row - Straight Leg - TRX"],
+[/chest-to-bar|explosive pull/i,"Pull Ups - Chest to Bar"],[/chin-?ups?/i,"Chin Up"],[/pull-?ups?/i,"Pull Up"],
+[/bench dips/i,"Floor Tricep Dips"],[/\bdips?\b/i,"Dip"],
+[/hanging knee/i,"Hanging Knee Raises"],[/hanging leg/i,"Hanging Leg Raises"],[/toes-to-bar/i,"Hanging Toes to Bar"],[/windshield/i,"Hanging Tic Tocs"],
+[/hollow|l-sit/i,"V-Sit"],[/side plank/i,LR("Side Plank")],[/arm plank|^(max )?plank/i,"Front Plank"],
+[/jump squat|squat jump/i,"Squat Jump"],[/jump lunge/i,"Backward Lunge - Alternating - Bodyweight"],[/box jump/i,"Box Jump"],
+[/bulgarian/i,LR("Split Squat - Rear Foot Elevated"," - Dumbbell")],[/weighted pistol/i,LR("Pistol Squat"," - Kettlebell")],[/pistol|shrimp/i,LR("Squat - Single Leg")],[/goblet/i,"Goblet Squat - Dumbbell"],[/squats?\b/i,"Squat - Bodyweight"],
+[/single-leg (glute|hip)/i,LR("Glute Bridge - Single Leg")],[/glute bridge/i,"Glute Bridge"],[/hip thrust/i,"Hip Thrust - Barbell"],[/single-leg romanian/i,LR("Romanian Deadlift - Single Leg"," - Dumbbell")],
+[/calf raise/i,"Calf Raise - Standing"],[/burpee/i,"Burpees"],[/nordic|wall sit|heel pulls|handstand|planche|front lever|frog stand/i,null]];
+function wName(n){const m=WNAME.find(x=>x[0].test(n));return m?m[1]:n}
+function whoopLog(s){const log=new Map(),no=[],map=[];
+const add=(n,v,isT,kg)=>{if(!v.length)return;const w=wName(n);if(w===null){no.push(`${n} ${v.join(", ")} ${isT?"sec":"reps"}`);return}
+const l=[].concat(w);if(l.length>1||l[0].toLowerCase().replace(/[^a-z]/g,"").replace(/s$/,"")!==n.toLowerCase().replace(/[^a-z]/g,"").replace(/s$/,"")){const x=n+" → "+(l.length>1?l[0].replace(" - L"," - L/R"):l[0]);if(!map.includes(x))map.push(x)}
+l.forEach(q=>{const k=q+(isT?"|t":"|r");if(!log.has(k))log.set(k,{n:q,t:isT,v:[]});v.forEach((x,i)=>log.get(k).v.push(x+(kg&&kg[i]?` (+${kg[i]} kg)`:"")))})};
+Object.entries(s.skills||{}).forEach(([id,v])=>{const S0=SK[id];add((s.skn||{})[id]||(S0?S0.name:id),v,!!S0&&S0.u==="t")});
+Object.entries(s.sets||{}).forEach(([n,v])=>add(n,v,(s.types||{})[n]==="t",(s.kg||{})[n]));
+let fin="";if(s.fin&&s.fin.rounds>0){const it=String(s.fin.x||"").split(/\s*[·+,]\s*/).map(x=>x.match(/^(\d+)\s+(.+)$/));if(it.length&&it.every(Boolean))it.forEach(m=>add(m[2],Array(Math.floor(s.fin.rounds)).fill(+m[1]),false));else fin=`${s.fin.x}, ${s.fin.rounds} rounds`}
+return{log:[...log.values()],no,map,fin}}
+function whoopText(s){if(s.cardio)return summary(s);const L=whoopLog(s);if(!L.log.length)return summary(s);
+let t=`Log this workout in Strength Trainer. The exercise names already match your library: use them exactly as written, don't ask about substitutes, and log every set listed.\n\n${s.name} (calisthenics)\n${dlong(s.start)}, ${hm(s.start)}–${hm(s.end)}\nEverything is bodyweight with 0 kg added, unless a weight is shown.\n\n`;
+t+=L.log.map(x=>`- ${x.n}: ${x.v.length} set${x.v.length>1?"s":""}: ${x.v.join(", ")} ${x.t?"seconds":"reps"}`).join("\n")+"\n";
+if(L.fin)t+=`\nFinisher: ${L.fin}\n`;
+if(L.no.length)t+=`\nOnly for your information, not in your library, don't log: ${L.no.join("; ")}\n`;
+if(s.str&&s.str.length)t+=`\nWarm-up stretching${s.blk&&s.blk.stretch?`: ${mins(s.blk.stretch)} min`:""}, don't log.\n`;
+if(s.feel)t+=`How it felt: ${s.feel}/5\n`;if(s.note)t+=`Notes: ${s.note}\n`;return t.trim()}
+const whoopMapHTML=s=>{const m=s.cardio?[]:whoopLog(s).map;return m.length?`<details class="small" style="margin-top:10px"><summary>Names changed for WHOOP (${m.length})</summary><p style="margin:6px 0 0;line-height:1.6">${m.map(esc).join("<br>")}</p></details>`:""};
 function weekSummary(){const w=week(),ss=S.sessions.filter(s=>s.start>=w.mon);if(!ss.length)return"No sessions logged this week yet.";
 return `My training week (${dshort(w.mon)} – today): ${w.done}/${w.goal} workouts done, streak ${streaks().cur}.\n\n`+ss.map(summary).join("\n\n—\n\n")}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast("Copied ✓")}catch(e){const ta=$("#sumtxt");if(ta){ta.focus();ta.select()}toast("Select the text and copy it")}}
@@ -973,8 +1005,8 @@ ${isWorkout(s)?`<div class="list">${Object.entries(s.sets).map(([n,v])=>`<button
 ${(()=>{const r=readyEx(s).filter(n=>planEx(n));return r.length?`<div class="sec">Ready to level up 🎉</div><div class="list">${r.map(n=>{const nx=nextName(n,1);return `<div class="up2"><span><b>${esc(n)}</b><span class="small">You hit every target</span></span><span class="upb">${nx?`<button class="go" data-up="${esc(n)}" data-d="1">${esc(nx)}</button>`:""}<button data-up="${esc(n)}" data-d="0">${planEx(n)[1]==="t"?"+10 s":"+2 reps"}</button></span></div>`}).join("")}</div>`:""})()}${doneExtras(s)}<div class="card tip" style="margin-top:12px"><span class="tic y">${ico("bulb",20)}</span><div><b>Coach tip</b><p>${TIPSD[Math.floor(s.start/864e5)%TIPSD.length]}</p></div></div><div class="sec">How did it feel?</div><div class="feel">${["😫","😓","🙂","💪","🔥"].map((e,i)=>`<button data-feel="${i+1}" aria-pressed="${s.feel===i+1}" aria-label="${i+1} of 5">${e}</button>`).join("")}</div>
 <textarea id="note" rows="2" placeholder="Notes (optional): sleep, energy, pain…" style="margin-top:8px">${esc(s.note)}</textarea>
 <div class="sec">Send to WHOOP</div><div class="card"><ol class="steps" style="margin:0"><li>WHOOP app → <b>+</b> → <b>Add activity</b> → pick your activity type (e.g. Functional Fitness).</li><li>Start <b>${hm(s.start)}</b>, end <b>${hm(s.end)}</b>.</li><li>Copy the summary below and paste it into WHOOP Coach.</li></ol>
-<textarea id="sumtxt" readonly rows="8" style="margin-top:12px;font-size:13px">${esc(summary(s))}</textarea>
-<div class="row" style="margin-top:8px"><button class="go" id="cp" style="min-height:48px">Copy summary</button><button id="cpw">Copy whole week</button></div></div>
+<textarea id="sumtxt" readonly rows="8" style="margin-top:12px;font-size:13px">${esc(whoopText(s))}</textarea>
+<div class="row" style="margin-top:8px"><button class="go" id="cp" style="min-height:48px">Copy for WHOOP</button><button id="cpw">Copy whole week</button></div>${whoopMapHTML(s)}</div>
 <button style="width:100%;margin-top:6px" data-v="home">Done</button>`}
 
 // ===== EXERCISES library + detail =====
@@ -1101,8 +1133,8 @@ let ek=null;
 
 function sesView(){const s=S.sessions.find(x=>x.id===exd);if(!s)return progView();
 app.innerHTML=`<button class="ghost" data-v="prog" style="padding:0;margin-bottom:6px">‹ Progress</button><h1 style="font-size:28px">${esc(s.name)}</h1><div class="small" style="margin-bottom:12px">${dlong(s.start)} · ${hm(s.start)}–${hm(s.end)}</div>
-<textarea id="sumtxt" readonly rows="12" style="font-size:13px">${esc(summary(s))}</textarea>
-<div class="row" style="margin-top:8px"><button class="go" id="cp" style="min-height:48px">Copy for WHOOP</button><button id="delses">Delete</button></div>`}
+<textarea id="sumtxt" readonly rows="12" style="font-size:13px">${esc(whoopText(s))}</textarea>
+<div class="row" style="margin-top:8px"><button class="go" id="cp" style="min-height:48px">Copy for WHOOP</button><button id="delses">Delete</button></div>${whoopMapHTML(s)}`}
 
 
 // ===== motion helpers =====
@@ -1149,7 +1181,7 @@ app.addEventListener("input",e=>{const t=e.target;if(t.id==="kgin"&&R){R.kgv=t.v
 if(t.dataset.f){const[a,i,c]=t.dataset.f.split(","),arr=S.plan.days[ek][a==="s"?"stretch":"ex"][+i];let v=t.type==="checkbox"?(t.checked?1:0):t.value;
 if((a==="s"&&c==="2")||(a==="x"&&c==="3"))v=Math.max(0,parseInt(v)||0);arr[+c]=v;savePlan()}
 else if(t.dataset.dn!=null){S.plan.days[ek].name=t.value||ek;savePlan()}
-else if(t.id==="note"){const s=S.sessions.find(x=>x.id===exd);if(s){s.note=t.value;saveL();clearTimeout(t._t);t._t=setTimeout(()=>{putSes(s);const st=$("#sumtxt");if(st)st.value=summary(s)},700)}}});
+else if(t.id==="note"){const s=S.sessions.find(x=>x.id===exd);if(s){s.note=t.value;saveL();clearTimeout(t._t);t._t=setTimeout(()=>{putSes(s);const st=$("#sumtxt");if(st)st.value=whoopText(s)},700)}}});
 app.addEventListener("input",e=>{if(e.target.id==="cmin")e.target._ed=1});
 app.addEventListener("change",e=>{const t=e.target;if(hChange(t))return;if(t.dataset.xf){const[i,f]=t.dataset.xf.split(",");snap("Changed finisher");const X=S.plan.xtra[+i]=S.plan.xtra[+i]||{sk:[]};if(f==="t"){X.fin=t.value?{t:t.value,m:(X.fin&&X.fin.m)||8,x:(X.fin&&X.fin.x)||"5 pull-ups · 10 push-ups · 15 squats"}:null}else if(X.fin){X.fin[f]=f==="m"?Math.max(1,parseInt(t.value)||8):t.value}savePlan();const y=scrollY;planView();scrollTo(0,y);return}if(t.id==="bkin"&&t.files[0]){importBackup(t.files[0]);return}if(t.dataset.sd){snap("Changed week");S.plan.sched[+t.dataset.sd]=t.value;savePlan()}
 else if(t.id==="snd"||t.id==="vib"){S.set[t.id==="snd"?"sound":"vib"]=t.checked?1:0;savePlan()}
@@ -1200,8 +1232,8 @@ else if(id==="p15"){R.end+=15000;R.tot+=15;tick()}
 else if(id==="m15"){R.end-=15000;tick()}
 else if(id==="back"){R.i=Math.max(0,R.i-1);R.phase="step";R.cd=null;R.hold=null;R.fin=null;R.paused=null;R.val=null;saveL();runView()}
 else if(id==="quit"){if(b.dataset.sure)finish();else{b.dataset.sure=1;b.textContent="Save & end?"}}
-else if(b.dataset.feel){const s=S.sessions.find(x=>x.id===exd);s.feel=+b.dataset.feel;saveL();putSes(s);document.querySelectorAll("[data-feel]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#sumtxt").value=summary(s)}
-else if(id==="cp"){const s=S.sessions.find(x=>x.id===exd);copy(summary(s))}
+else if(b.dataset.feel){const s=S.sessions.find(x=>x.id===exd);s.feel=+b.dataset.feel;saveL();putSes(s);document.querySelectorAll("[data-feel]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#sumtxt").value=whoopText(s)}
+else if(id==="cp"){const s=S.sessions.find(x=>x.id===exd);copy(whoopText(s))}
 else if(id==="cpw"){const ta=$("#sumtxt");if(ta)ta.value=weekSummary();copy(weekSummary())}
 else if(id==="delses"){if(b.dataset.sure){const ds=S.sessions.find(x=>x.id===exd);snap("Deleted session",ds);setTimeout(()=>toastU("Session deleted"),50);S.sessions=S.sessions.filter(x=>x.id!==exd);if(col)col.doc(exd).delete().catch(()=>{});saveL();go("prog")}else{b.dataset.sure=1;b.textContent="Tap again"}}
 else if(id==="bwadd"){const kg=parseFloat(($("#bwin").value||"").replace(",",".")),pc=parseFloat(($("#bfin").value||"").replace(",","."));let ok=0;if(kg>20&&kg<300){S.bw.push({t:Date.now(),kg:Math.round(kg*10)/10});putBw();ok=1}if(pc>2&&pc<60){S.bf.push({t:Date.now(),pct:Math.round(pc*10)/10});if(col)col.doc("bf").set({bf:S.bf}).catch(()=>{});ok=1}if(ok){saveL();const nw=checkAch();progView();toast(nw.length?"New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅":"Saved")}}
@@ -1453,7 +1485,7 @@ function hClick(b,id){
 if(id==="addppu"){S.plan.days.push.ex.push(["Tuck planche push-ups","r","3,3,3",120,0]);savePlan();toast("Tuck planche push-ups added to Push day ✓");quiet(render);return true}
 if(b.dataset.trophy){openTrophy(b.dataset.trophy);return true}
 if(id==="ytdone"){ytDone();return true}
-if(id==="cddone"){const x=S.sessions.find(q=>q.id===exd);if(x){x.cool=1;saveL();putSes(x);quiet(render);const ta=$("#sumtxt");if(ta)ta.value=summary(x);toast("Cool-down logged ✓")}return true}
+if(id==="cddone"){const x=S.sessions.find(q=>q.id===exd);if(x){x.cool=1;saveL();putSes(x);quiet(render);const ta=$("#sumtxt");if(ta)ta.value=whoopText(x);toast("Cool-down logged ✓")}return true}
 if(id==="vidsave"){const w=($("#wuurl").value||"").trim(),c=($("#cdurl").value||"").trim();
 if(w&&!isYT(w))return toast("The warm-up link must be a YouTube link"),true;if(c&&!isYT(c))return toast("The cool-down link must be a YouTube link"),true;
 S.set.wuURL=w||WU_DEFAULT;S.set.cdURL=c;savePlan();toast("Videos saved ✓");return true}
