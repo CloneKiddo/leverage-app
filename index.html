@@ -1267,9 +1267,15 @@ rec:td&&td.rec!=null?{d:dkey(Date.now()),v:td.rec}:null,rem:remSet()}}
 function pushNative(now){if(!NATIVE||typeof NATIVE.setAppState!=="function")return;clearTimeout(natT);natT=setTimeout(()=>{try{const j=JSON.stringify(nativeState());if(j!==natSig){natSig=j;NATIVE.setAppState(j)}}catch(e){}},now?0:600)}
 const remSet=()=>{S.set.rem=S.set.rem||{on:1,t1:"13:00",t2on:1,t2:"20:00",rep:1,lock:1};return S.set.rem};
 // lock-screen countdown during rests (and an alert when the rest is over while the phone is locked)
-let restSig="";
+let restSig="",restEnd=0;
 function restSync(){if(!NATIVE||typeof NATIVE.restStart!=="function")return;const on=R&&view==="run"&&R.phase==="rest"&&!R.paused&&R.end>Date.now();
-const sig=on?R.end+"|"+R.i:"";if(sig===restSig)return;restSig=sig;
+const sig=on?R.end+"|"+R.i:"";
+// workout closed: clear a leftover "Rest is over"
+if(!R&&restEnd){restSig="";restEnd=0;try{NATIVE.restStop()}catch(e){}return}
+if(sig===restSig)return;restSig=sig;
+// the rest ran out by itself: Android already swapped the countdown for "Rest is over", so leave that one in the list
+if(!on&&restEnd<=Date.now())return;
+if(on)restEnd=R.end;
 try{if(on){const nx=R.steps[R.i]||{},nm=nx.t==="f"?"Finisher":nx.name||"Next set",set=nx.of>1?` · set ${(nx.j||0)+1} of ${nx.of}`:"";NATIVE.restStart(R.end,"Rest",`Next: ${nm}${set}`)}else NATIVE.restStop()}catch(e){}}
 window.onNotif=ok=>{if(ok){toast("Notifications on ✓");pushNative(true)}else toast("Notifications are off. You can allow them in Android settings.");if(view==="plan"||view==="home")quiet(render)};
 window.openView=v=>{if(R&&view==="run")return;if(["home","report","health","prog","badges","plan","lib"].includes(v)){view=v;pick=null;render();scrollTo(0,0)}};
@@ -1476,7 +1482,7 @@ if(id==="notifon"){NATIVE.notifRequest();return true}
 if(id==="cbgo"){restartCycle();toast("Cycle restarted: comeback week is on");quiet(render);return true}
 if(id==="cbno"){S.set.cbNo=Date.now();savePlan();quiet(render);return true}
 if(id==="cbrestart"){const b=document.getElementById("cbrestart");if(cbOn())return true;if(b.dataset.sure){restartCycle();toast("Cycle restarted: comeback week is on");const y=scrollY;planView();scrollTo(0,y)}else{b.dataset.sure=1;b.textContent="Tap again to restart at week 1";b.classList.add("go");b.classList.remove("ghost")}return true}
-if(id==="notiftest"){if(!notifOK()){NATIVE.notifRequest();return true}try{NATIVE.restStart(Date.now()+10000,"Test from Leverage ✓","Notifications work. Leave the app now: a second one arrives in 10 seconds.")}catch(e){}toast("Sent. Check your notifications, then leave the app for the second one.");return true}
+if(id==="notiftest"){if(!notifOK()){NATIVE.notifRequest();return true}try{NATIVE.restStart(Date.now()+10000,"Test from Leverage ✓","This countdown disappears by itself. Leave the app now: in 10 seconds you get one that stays.")}catch(e){}toast("Sent. Leave the app now: the second one stays in your list.");return true}
 if(id==="rw-"){repW--;reportView();scrollTo(0,0);return true}
 if(id==="rw+"){repW=Math.min(0,repW+1);reportView();scrollTo(0,0);return true}
 if(id==="cprep"){copy(reportText());return true}
