@@ -288,6 +288,8 @@ input[type=checkbox]{accent-color:var(--red)}
 .cyccard{padding:16px}.cweeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}.cweeks span{display:flex;flex-direction:column;align-items:center;gap:4px}
 .cweeks span i{display:block;width:100%;height:0;border-radius:6px;background:var(--red);min-height:3px}.cweeks span{height:64px;justify-content:flex-end}.cweeks span::before{content:"";flex:1}
 .cweeks b{font-size:11px;font-weight:500;color:var(--mut)}.cweeks .cur b{color:var(--ink);font-weight:700}.cweeks .dl i{background:var(--teal)}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.acell{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border-radius:18px;min-height:0;text-align:left}.acell .ah{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--mut)}.acell .ah svg{color:var(--red)}.acell b{font-size:19px;line-height:1.25}.acell .small{font-size:12px}
+.apips{display:flex;gap:4px;width:100%;margin:5px 0 3px}.apips i{flex:1;height:5px;border-radius:3px;background:#ffffff1c}.apips i.on{background:linear-gradient(90deg,var(--red),var(--teal))}.abig{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 10px;border-radius:26px;background:#c8ff3e1c;color:var(--red)}
 .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tcell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:18px;min-height:0}
 .tcell b{font-size:13px}.tcell .small{font-size:11px}.tcell:not(.got) b{color:var(--mut)}.trophy.locked{opacity:.75}.tcell.got .trophy{filter:drop-shadow(0 6px 12px #0006)}
 .bsech{display:flex;align-items:center;gap:8px;padding:0;min-height:0;background:none;border:0;font:inherit;color:inherit}.bsech .trophy{margin-top:-4px}
@@ -672,7 +674,7 @@ function trackState(t){const got=t.ids.filter(id=>(S.ach||{})[id]),top=got.lengt
 return{got:got.length,of:t.ids.length,top,next,ns:next?bState(next):null}}
 
 function bState(b){let v=b.f();if(v==null)return{v:null,met:false,p:0};const met=b.lo?v<=b.g:v>=b.g;const p=b.lo?(met?1:Math.max(0,Math.min(.97,(b.base-v)/(b.base-b.g)))):Math.min(1,v/b.g);return{v,met,p}}
-function checkAch(){const nw=[];S.ach=S.ach||{};const m0=SECTIONS.map(x=>trophyState(x).m);for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{});const up=SECTIONS.filter((x,i)=>trophyState(x).m>m0[i]);if(up.length)setTimeout(()=>toast(`🏆 ${up.map(x=>`${x} trophy is now ${TMAT[trophyState(x).m].n}`).join(" · ")}`),1900)}return nw}
+function checkAch(){const nw=[];S.ach=S.ach||{};const m0=SECTIONS.map(x=>trophyState(x).m),a0=Object.keys(AREAS).map(a=>areaLvl(a).i);for(const b of BADGES){if(S.ach[b.id])continue;if(bState(b).met){S.ach[b.id]=Date.now();nw.push(b.id)}}if(nw.length){saveL();if(col)col.doc("ach").set({ach:S.ach}).catch(()=>{});const up=SECTIONS.filter((x,i)=>trophyState(x).m>m0[i]);const msg=[...Object.keys(AREAS).filter((a,i)=>areaLvl(a).i>a0[i]).map(a=>`${a} level: ${areaLvl(a).name}`),...up.map(x=>`${x} trophy is now ${TMAT[trophyState(x).m].n}`)];if(msg.length)setTimeout(()=>toast("🏆 "+msg.join(" · ")),1900)}return nw}
 const xp=()=>Object.keys(S.ach||{}).reduce((a,id)=>a+(BID[id]?TIER[BID[id].t].xp:0),0);
 function lvl(){const x=xp();let i=0;while(i<LEVELS.length-1&&x>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{x,name:LEVELS[i][1],i,next:nx?nx[1]:null,p:nx?(x-LEVELS[i][0])/(nx[0]-LEVELS[i][0]):1,need:nx?nx[0]-x:0}}
 let MID=0;
@@ -702,11 +704,27 @@ ${earned?"":`<g transform="translate(62 62)"><circle r="13" cx="13" cy="13" fill
 const fmtV=(b,v)=>v==null?"–":b.u==="h"?(Math.round(v*10)/10)+" h":Math.round(v*10)/10+(b.u==="%"?"%":b.u==="ms"||b.u==="bpm"?" "+b.u:"");
 function progTxt(b,s){if(b.lo)return s.v==null?(b.u==="bpm"?"No WHOOP data yet":"No body fat data yet"):`Lowest: ${fmtV(b,s.v)} · goal ≤ ${b.g}${b.u==="%"?"%":" "+b.u}`;if(b.u==="ms"&&s.v==null)return"No WHOOP data yet";if(b.u==="ms")return `Best: ${s.v} ms · goal ${b.g} ms`;if(b.u==="vo2")return s.v==null?"No VO2 max logged yet":`Best: ${s.v} · goal ${b.g}`;if(b.u==="tmin"){const v=Math.round(s.v||0);return `${Math.floor(v/60)}:${String(v%60).padStart(2,"0")} / 10:00 min in total`}if(b.u==="cyc")return s.v==null?"No cycle started yet":`Best cycle: ${s.v}% · goal ${b.g}%`;return `${fmtV(b,Math.min(s.v,b.g))} / ${b.g}${b.u==="h"?" h":b.u&&b.u!=="reps"?" "+b.u:""}`}
 let bcat="Consistency",bopen=null;
+// ===== a level per area, only from medals you already have: share of that area's medal XP =====
+const AREAS={Push:["Push",()=>GIC.Push],Pull:["Pull",()=>GIC.Pull],Legs:["Legs",()=>SYM.squat],Cardio:["Heart",()=>SYM.ecg]};
+const ALV=[[0,"Rookie"],[1e-9,"Novice"],[.08,"Intermediate"],[.24,"Advanced"],[.45,"Elite"],[.75,"Master"],[1,"Legend"]];
+function areaLvl(a){const ts=TRACKS.filter(t=>t.c===AREAS[a][0]),ids=ts.flatMap(t=>t.ids),sum=l=>l.reduce((x,i)=>x+TIER[BID[i].t].xp,0),tot=sum(ids),x=sum(ids.filter(i=>(S.ach||{})[i])),f=tot?x/tot:0;
+let i=0;ALV.forEach((l,k)=>{if(f>=l[0])i=k});const at=k=>k===1?10:Math.ceil(ALV[k][0]*tot),lo=i?at(i):0,nx=ALV[i+1];
+return{ts,ids,tot,x,i,name:ALV[i][1],next:nx?nx[1]:null,need:nx?at(i+1)-x:0,p:nx?Math.max(0,Math.min(1,(x-lo)/(at(i+1)-lo))):1}}
+const areaIco=(a,z=20)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREAS[a][1]()}</svg>`;
+const areaPips=i=>`<span class="apips" aria-hidden="true">${ALV.slice(1).map((_,k)=>`<i class="${k<i?"on":""}"></i>`).join("")}</span>`;
+function areasHTML(){return `<div class="sec">Your levels</div><div class="agrid">${Object.keys(AREAS).map(a=>{const q=areaLvl(a);return `<button class="acell" data-area="${a}"><span class="ah">${areaIco(a)}<span>${a}</span></span><b>${q.name}</b>${areaPips(q.i)}<span class="small">${q.next?`${q.need} XP to ${q.next}`:"Highest level"}</span></button>`}).join("")}</div>`}
+function openArea(a){bopen=null;app.querySelectorAll(".sheetbg,.sheet").forEach(x=>x.remove());const q=areaLvl(a),n=q.ids.filter(i=>!(S.ach||{})[i]).map(i=>({b:BID[i],s:bState(BID[i])})).filter(x=>x.s.p>0).sort((x,y)=>y.s.p-x.s.p)[0];
+app.insertAdjacentHTML("beforeend",`<div class="sheetbg" data-bclose="1"></div><div class="sheet" role="dialog" aria-label="${a} level"><div class="abig">${areaIco(a,40)}</div><div class="small">${a} · level ${q.i+1} of ${ALV.length}</div><h2 style="margin:2px 0 8px">${q.name}</h2>
+<div class="bar"><i style="width:${Math.round(q.p*100)}%"></i></div><p class="small" style="margin:8px 0 0">${q.next?`${q.need} XP to <b style="color:var(--ink)">${q.next}</b>. `:"Every medal earned. "}You have ${q.x} of ${q.tot} XP from ${a==="Cardio"?"your heart medals (WHOOP and VO2 max)":a.toLowerCase()+" medals"}.</p>
+${n?`<p class="small" style="margin:8px 0 0">Closest medal: <b style="color:var(--ink)">${n.b.n}</b> (+${TIER[n.b.t].xp} XP) · ${progTxt(n.b,n.s)}</p>`:""}
+<div class="ladder">${q.ts.map(t=>{const x=trackState(t),b=x.top||x.next||BID[t.ids[0]];return `<button class="lrow${x.top?" got":""}" data-bd="${t.id}">${medal(b,!!x.top,36)}<span><b>${esc(t.n)}</b><span class="small">${x.top?`${TIER[x.top.t].n} · level ${x.got} of ${x.of}`:"Not unlocked yet"}</span></span><span class="r">›</span></button>`}).join("")}</div>
+<button class="go" data-bclose="1" style="margin-top:14px">Close</button></div>`)}
 function badgesView(){const L=lvl(),earned=Object.keys(S.ach||{}).filter(id=>BID[id]).length,st=BADGES.map(b=>({b,s:bState(b),e:!!(S.ach||{})[b.id]}));
 const next=TRACKS.map(t=>{const q=trackState(t);return q.next?{b:q.next,s:q.ns}:null}).filter(x=>x&&x.s.p>0).sort((a,b)=>b.s.p-a.s.p||TIER[a.b.t].xp-TIER[b.b.t].xp).slice(0,3);
 app.innerHTML=`<div class="hd"><div><h1>Badges</h1><div class="small">${earned} of ${BADGES.length} levels unlocked across ${TRACKS.length} badges</div></div></div>
 <div class="lvcard"><div class="lvtop"><div><div class="small" style="color:#ffffffb3">Athlete level</div><div class="lvname">${L.name}</div></div><div class="lvxp"><span class="num" data-count="${L.x}">${L.x}</span><span class="small" style="color:#ffffffb3">XP</span></div></div>
 <div class="bar lvbar"><i style="width:${Math.round(L.p*100)}%"></i></div><div class="small" style="color:#ffffffb3;margin-top:6px">${L.next?`${L.need} XP to ${L.next}`:"Highest level reached"} · Bronze 10 · Silver 25 · Gold 50 · Platinum 100 · Legendary 250 XP</div></div>
+${areasHTML()}
 <div class="sec">Trophy cabinet</div><div class="tgrid">${SECTIONS.map(sc=>{const q=trophyState(sc);return `<button class="tcell${q.got?" got":""}" data-trophy="${sc}">${trophy(sc,q,66)}<b>${sc}</b><span class="small">${TMAT[q.m].n}</span></button>`}).join("")}</div>
 ${next.length?`<div class="sec">Up next</div><div class="list">${next.map(({b,s})=>`<button class="it" data-bd="${b.id}"><span class="mwrap">${medal(b,false,40)}</span><span><b>${b.n}</b><span class="small">${progTxt(b,s)}</span><span class="bar" style="margin-top:6px"><i style="width:${Math.round(s.p*100)}%"></i></span></span><span class="r">${TIER[b.t].n}</span></button>`).join("")}</div>`:""}
 <div class="sec">All badges</div><div class="seg sm cats">${SECTIONS.map(c=>`<button data-bcat="${c}" aria-pressed="${c===bcat}">${c}</button>`).join("")}</div>
@@ -1560,6 +1578,7 @@ if(id==="csave"){const sp=(app.querySelector("[data-csp][aria-pressed=true]")||{
 if(!(min>=5&&min<=300))return toast("Enter the minutes (5 to 300)"),true;const end=Date.now(),ses={id:"c"+end,k:"legs",mode:"cardio",cardio:sp,name:sp,start:end-min*60000,end,str:[],sets:{},types:{},warm:{},kg:{},skills:{},skl:{},skn:{},fin:null,blk:{},feel:0,note:""};const ckm=parseFloat((($("#ckm")||{}).value||"").replace(",","."));if(sp==="Running"&&ckm>0&&ckm<100)ses.km=Math.round(ckm*100)/100;
 S.sessions.push(ses);saveL();putSes(ses);const nw=checkAch();closeSheet();toast(nw.length?"New badge: "+nw.map(i=>BID[i].n).join(", ")+" 🏅":`${sp} saved ✓ Leg day done`);setTimeout(()=>quiet(render),210);return true}
 if(id==="hsync"){const a=whoopSync(true);if(HC.on&&NATIVE&&NATIVE.healthRead)NATIVE.healthRead(400);if(!a&&!HC.on)toast("Nothing to refresh yet");else if(!a)toast("Refreshing Google Health…");else toast("Syncing WHOOP…");return true}
+if(b.dataset.area){openArea(b.dataset.area);return true}
 if(b.dataset.hm){hMet=b.dataset.hm;quiet(healthView);return true}
 if(b.dataset.pt){pt=b.dataset.pt;hAll=false;progView();scrollTo(0,0);soft("#app>:not(.hd):not(.tabs)");return true}
 if(b.dataset.topt){view="prog";pt=b.dataset.topt;hAll=false;render();scrollTo(0,0);return true}
